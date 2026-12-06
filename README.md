@@ -6,7 +6,7 @@
 
 English: [README.en.md](README.en.md)
 
-- 在线版：<https://bigorange18.github.io/stereo-hub/>（首次部署时在仓库 **Settings → Pages** 里选 `Deploy from a branch` → `main` → `/ (root)`）
+- 在线版：<https://bigorange18.github.io/stereo-hub/> — 由 `.github/workflows/pages.yml` 在每次 push 到 `main` 后自动发布（仓库 **Settings → Pages → Source** 已设为 `GitHub Actions`）
 - 本地版：直接用浏览器打开 `index.html`，无需服务器、无需联网、无第三方依赖。
 
 ## 五个视图
@@ -42,7 +42,9 @@ English: [README.en.md](README.en.md)
 │   ├── build.py               # 校验 + 把 data/ 注入 index.html + 生成 docs/
 │   ├── export.py              # 反向：index.html → data/kg.json
 │   └── _common.py             # 读写与 JS 序列化工具（仅标准库）
-└── .github/workflows/check.yml
+└── .github/workflows/
+    ├── check.yml              # CI：校验 data/ 与页面、文档是否同步
+    └── pages.yml              # 部署：push 到 main 后把仓库根目录发布到 GitHub Pages
 ```
 
 ## 数据从哪来
@@ -101,7 +103,7 @@ python scripts/export.py          # 反向：从 index.html 回收 data/kg.json�
 - 里程碑：`ref` 必须且只能指向一个论文或外部文献，年份升序且落在唯一的时代区间内，时代区间连续；
 - 页面里 `/*<KG>*/`、`/*<MG>*/` 各恰好一处，且不再引用已删除的 `viewer_zs.html`。
 
-CI（`.github/workflows/check.yml`）在每次 push / PR 时跑 `python scripts/build.py --check`：谁改了 `data/` 却忘了重建页面，会直接失败。
+CI（`.github/workflows/check.yml`）在每次 push / PR 时跑 `python scripts/build.py --check`：谁改了 `data/` 却忘了重建页面，会直接失败。`pages.yml` 在同一分支上 push 时把仓库根目录（`index.html` + `data/` + `docs/`）发布到 GitHub Pages。
 
 ## 已知边界
 

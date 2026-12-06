@@ -4,7 +4,7 @@ A **literature knowledge graph** and **milestone timeline** for stereo vision �
 
 One self-contained page: 104 papers, 381 intra-corpus citations, 60 external foundations and 37 hand-curated milestones, rendered as a clickable, filterable graph. No build tools, no network, no dependencies.
 
-- Live: <https://bigorange18.github.io/stereo-hub/> (on first deploy: **Settings → Pages** → `Deploy from a branch` → `main` → `/ (root)`)
+- Live: <https://bigorange18.github.io/stereo-hub/> — published by `.github/workflows/pages.yml` on every push to `main` (**Settings → Pages → Source** = `GitHub Actions`)
 - Local: open `index.html` in a browser.
 - 中文说明：[README.md](README.md)
 
