@@ -1,0 +1,43 @@
+name: deploy-pages
+
+# 把仓库根目录原样发布到 GitHub Pages。
+# 首次运行时 configure-pages 的 enablement:true 会自动把 Pages 的 Source 设为 "GitHub Actions"，
+# 因此不需要手动去 Settings → Pages 点开关（前提：Actions 的 GITHUB_TOKEN 有 pages:write 权限）。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
