@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- stereo-hub 本地调试产物 ----
+_shot*.png
+_test*.html
+_dom*.html
+_crop*.png
+.memsearch/
+Thumbs.db
+desktop.ini
+.DS_Store

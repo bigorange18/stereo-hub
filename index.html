@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stereo-hub · 双目算法文献与里程碑</title>
+<style>
+  :root{--bg:#f7f8fa;--panel:#fff;--ink:#1a2230;--mute:#6b7a90;--line:#e3e8ef}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);
+       font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif}
+  header{padding:13px 20px 11px;background:var(--panel);border-bottom:1px solid var(--line)}
+  h1{margin:0;font-size:16px;font-weight:650;letter-spacing:.2px}
+  .sub{color:var(--mute);font-size:12px;margin:2px 0 10px}
+  .row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .tabs{display:flex;gap:6px}
+  .tabs button{border:1px solid var(--line);background:#fff;color:var(--mute);
+    padding:5px 13px;border-radius:999px;cursor:pointer;font-size:13px}
+  .tabs button:hover{border-color:#b9c4d4;color:var(--ink)}
+  .tabs button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .filters{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:#3b4757}
+  .filters label{display:flex;gap:5px;align-items:center;cursor:pointer;user-select:none}
+  .filters input[type=checkbox]{accent-color:#1a2230}
+  .yr{display:flex;gap:6px;align-items:center}
+  .yr input[type=range]{width:92px;accent-color:#1a2230}
+  main{display:flex;height:calc(100% - 111px);min-height:520px}
+  #wrap{flex:1;position:relative;min-width:0}
+  svg{display:block;width:100%;height:100%}
+  aside{width:322px;flex:none;background:var(--panel);border-left:1px solid var(--line);
+        overflow:auto;padding:14px 16px;font-size:12.5px}
+  aside h2{font-size:13px;margin:0 0 8px;font-weight:650}
+  aside .hint{color:var(--mute);font-size:12px;line-height:1.7}
+  .kv{margin:3px 0;color:#3b4757}
+  .kv b{color:var(--ink);font-weight:600}
+  .tag{display:inline-block;background:#eef2f7;color:#44536b;border-radius:5px;
+       padding:1px 7px;margin:2px 4px 2px 0;font-size:11.5px}
+  .list{margin:6px 0 14px;padding-left:0;list-style:none}
+  .list li{padding:4px 0;border-bottom:1px dashed #eef1f5;cursor:pointer;color:#2b4a72}
+  .list li:hover{color:#0b63c5;text-decoration:underline}
+  .list li span{color:var(--mute);font-size:11.5px}
+  #tip{position:fixed;pointer-events:none;background:rgba(22,30,44,.96);color:#fff;
+       padding:7px 10px;border-radius:6px;font-size:12px;max-width:360px;line-height:1.5;
+       opacity:0;transition:opacity .1s;z-index:99;box-shadow:0 4px 16px rgba(0,0,0,.22)}
+  .axis text{fill:#9aa6b6;font-size:11px}
+  .grid{stroke:#e8edf3;stroke-width:1}
+  .era{fill:#94a1b2;font-size:10.5px;letter-spacing:.6px}
+  .erap{stroke:#dde4ec;stroke-dasharray:3 4}
+  .band{fill:#fbfcfe}
+  .blabel{fill:#7d8b9e;font-size:11.5px;letter-spacing:.3px;font-weight:600}
+  .edge{fill:none;stroke:#7b8a9e;stroke-width:.85;opacity:.13}
+  .edge.bbone{stroke:#54687f;stroke-width:1.15;opacity:.34}
+  .edge.hot{stroke:#0b63c5;opacity:.85;stroke-width:1.6}
+  .edge.dim{opacity:.02}
+  .node{cursor:pointer}
+  .node.dim{opacity:.1}
+  .node text{font-size:9.5px;fill:#4a5768;pointer-events:none}
+  .legend{position:absolute;left:14px;bottom:10px;background:rgba(255,255,255,.95);
+    border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:11.5px;
+    display:flex;gap:12px;flex-wrap:wrap;max-width:calc(100% - 36px)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .bar{fill:#8fa6c0;cursor:pointer}
+  .bar:hover{fill:#0b63c5}
+  .bar.gap{fill:#dc2626}
+  .bar.gap:hover{fill:#991b1b}
+  .gaplab{font-size:10px;fill:#dc2626;font-weight:600}
+  .barlab{font-size:10px;fill:#3b4757;cursor:pointer}
+  .barval{font-size:10.5px;fill:#9aa6b6}
+  .miband{fill:#f2f6fb}
+  .miera{fill:#44536b;font-size:10.5px;font-weight:650;letter-spacing:.2px}
+  .miyear{fill:#9aa6b6;font-size:10.5px;font-variant-numeric:tabular-nums}
+  .mititle{fill:#1a2230;font-size:11.5px;font-weight:600}
+  .miwhy{fill:#6b7a90;font-size:10.5px}
+  .mile{cursor:pointer}
+  .milehit{fill:transparent}
+  .mile text{pointer-events:none}
+  .bar.dimbar{opacity:.16}
+</style>
+</head>
+<body>
+<header>
+  <h1>stereo-hub · 双目算法文献与里程碑</h1>
+  <div class="sub" id="sub"></div>
+  <div class="row">
+    <div class="tabs">
+      <button data-view="cite" class="active">引用时序图</button>
+      <button data-view="family">方法族演化</button>
+      <button data-view="dataset">数据集采用</button>
+      <button data-view="ext">外部奠基</button>
+      <button data-view="mile">里程碑</button>
+    </div>
+    <div class="filters">
+      <label><input type="checkbox" id="fEvent" checked>事件相机立体</label>
+      <label><input type="checkbox" id="fTemp" checked>时序立体匹配</label>
+      <label><input type="checkbox" id="fFt">仅看有全文</label>
+      <span class="yr">年份
+        <input type="range" id="y0" min="2016" max="2026" value="2016">
+        <span id="y0v">2016</span>–<input type="range" id="y1" min="2016" max="2026" value="2026">
+        <span id="y1v">2026</span>
+      </span>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="wrap">
+    <svg id="stage" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside id="panel"><h2>说明</h2><div class="hint"></div></aside>
+</main>
+<div id="tip"></div>
+<script>
+const KG = /*<KG>*/{
+  "papers": [
+    {"i": 1, "t": "A Variational Neural-Field Interpretation of the Stereo-CeNN Architecture in Light of Disparity-Tuned Cortical Organization", "y": 2026, "s": "event", "v": "AI", "l": "untagged", "c": 0, "o": 0, "f": [], "d": [], "ft": false, "cb": 0},
+    {"i": 3, "t": "Bidirectional Cross-Modal Prompting for Event-Frame Asymmetric Stereo", "y": 2026, "s": "event", "v": "arXiv", "l": "event–frame fusion", "c": 0, "o": 15, "f": ["event-only", "event–frame fusion", "zero-shot / generalization"], "d": [], "ft": true, "cb": 0},
+    {"i": 4, "t": "Cooking Beyond Frames: A Stereo Event Camera Dataset in the Kitchen", "y": 2026, "s": "event", "v": "Lecture notes in computer science", "l": "event-only", "c": 0, "o": 2, "f": ["event-only"], "d": ["Event Camera Dataset"], "ft": true, "cb": 1},
+    {"i": 5, "t": "DEQ-Stereo: Deep Euilibrium Video Stereo Matching via Adaptive Convergence", "y": 2026, "s": "temporal", "v": "arXiv", "l": "untagged", "c": 0, "o": 6, "f": [], "d": [], "ft": true, "cb": 0},
+    {"i": 9, "t": "Efficient Joint Estimation of Optical Flow and Stereo Disparity With Event Cameras", "y": 2026, "s": "event", "v": "IEEE Robotics and Automation Letters", "l": "real-time / efficient", "c": 0, "o": 4, "f": ["event-only", "real-time / efficient"], "d": [], "ft": false, "cb": 1},
+    {"i": 11, "t": "Enhancing Global Awareness for Temporal Stereo Matching", "y": 2026, "s": "temporal", "v": "International Conference on Digital Image Processing and Computer Applications (DIPCA)", "l": "untagged", "c": 0, "o": 4, "f": [], "d": ["SceneFlow", "KITTI 2015", "KITTI"], "ft": false, "cb": 0},
+    {"i": 12, "t": "Event-Image Deep Stereo Using Multi-Scale Cross Modal Attention", "y": 2026, "s": "event", "v": "Proceedings - International Conference on Image Processing", "l": "event–frame fusion", "c": 0, "o": 6, "f": ["event-only", "event–frame fusion"], "d": [], "ft": false, "cb": 0},
+    {"i": 13, "t": "FALCON: Fast Adaptive Lightweight Computation of Intensities and Events for Depth Estimation", "y": 2026, "s": "event", "v": "", "l": "real-time / efficient", "c": 0, "o": 13, "f": ["event-only", "real-time / efficient"], "d": ["MVSEC", "DSEC"], "ft": false, "cb": 0},
+    {"i": 19, "t": "Leveraging Spatiotemporal Cues for Self-Supervised Stereo Depth Estimation in Endoscopic Videos", "y": 2026, "s": "temporal", "v": "IEEE Transactions on Medical Imaging", "l": "self/semi-supervised", "c": 0, "o": 0, "f": ["recurrent/temporal fusion", "cost volume / 3D CNN", "self/semi-supervised", "real-time / efficient"], "d": [], "ft": false, "cb": 2},
+    {"i": 20, "t": "Match Stereo Videos via Bidirectional Alignment", "y": 2026, "s": "temporal", "v": "IEEE Transactions on Pattern Analysis and Machine Intelligence", "l": "untagged", "c": 1, "o": 7, "f": [], "d": [], "ft": true, "cb": 5},
+    {"i": 26, "t": "SpikeStereoNet: A Brain-Inspired Framework for Stereo Depth Estimation from Spike Streams", "y": 2026, "s": "event", "v": "International Conference on Learning Representations", "l": "spiking/neuromorphic hardware", "c": 0, "o": 5, "f": ["spiking/neuromorphic hardware", "recurrent/temporal fusion"], "d": [], "ft": true, "cb": 2},
+    {"i": 27, "t": "Toward Ultrafast Depth Sensing via Active Event-Based Stereo Vision", "y": 2026, "s": "event", "v": "IEEE Transactions on Pattern Analysis and Machine Intelligence", "l": "cost volume / 3D CNN", "c": 1, "o": 21, "f": ["event-only", "cost volume / 3D CNN", "real-time / efficient"], "d": [], "ft": true, "cb": 3},
+    {"i": 28, "t": "Towards Event‐Based Stereo Depth Estimation at Millisecond Resolution", "y": 2026, "s": "event", "v": "IET Image Processing", "l": "recurrent/temporal fusion", "c": 0, "o": 10, "f": ["event-only", "recurrent/temporal fusion", "real-time / efficient"], "d": ["DSEC"], "ft": false, "cb": 0},
+    {"i": 29, "t": "Unleashing the Potential of Event-Based Stereo via Coarse-to-Fine Bio-Inspired Regression", "y": 2026, "s": "event", "v": "", "l": "event-only", "c": 0, "o": 10, "f": ["event-only"], "d": ["MVSEC", "DSEC"], "ft": true, "cb": 0},
+    {"i": 30, "t": "Vacant-Event-Centric (VEC) Stereo Depth Estimation System", "y": 2026, "s": "event", "v": "IEEE/ASME International Conference on Advanced Intelligent Mechatronics", "l": "real-time / efficient", "c": 0, "o": 3, "f": ["event-only", "real-time / efficient"], "d": [], "ft": false, "cb": 0},
+    {"i": 33, "t": "Active Event-based Stereo Vision", "y": 2025, "s": "event", "v": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings", "l": "real-time / efficient", "c": 4, "o": 0, "f": ["event-only", "real-time / efficient"], "d": [], "ft": true, "cb": 15},
+    {"i": 34, "t": "An Efficient Pipeline Architecture Based on Spatio-Temporal Stereo Matching for Free-Pose 3-D Facial Measurement", "y": 2025, "s": "temporal", "v": "IEEE Transactions on Instrumentation and Measurement", "l": "spiking/neuromorphic hardware", "c": 0, "o": 0, "f": ["spiking/neuromorphic hardware", "zero-shot / generalization", "real-time / efficient"], "d": [], "ft": false, "cb": 0},
+    {"i": 38, "t": "DERD-Net: Learning Depth from Event-based Ray Densities", "y": 2025, "s": "event", "v": "neural information processing systems", "l": "cost volume / 3D CNN", "c": 1, "o": 9, "f": ["event-only", "recurrent/temporal fusion", "cost volume / 3D CNN"], "d": ["MVSEC", "DSEC"], "ft": true, "cb": 7},
+    {"i": 40, "t": "EMatch: A Unified Framework for Event-Based Optical Flow and Stereo Matching", "y": 2025, "s": "event", "v": "IEEE/CVF International Conference on Computer Vision (ICCV)", "l": "recurrent/temporal fusion", "c": 5, "o": 7, "f": ["event-only", "recurrent/temporal fusion"], "d": [], "ft": true, "cb": 12},
+    {"i": 44, "t": "Event-Based Stereo Depth Estimation With Motion Guidance and Left–Right Consistency", "y": 2025, "s": "event", "v": "IEEE Transactions on Instrumentation and Measurement", "l": "event–frame fusion", "c": 3, "o": 8, "f": ["event-only", "event–frame fusion", "cost volume / 3D CNN"], "d": [], "ft": true, "cb": 11},
+    {"i": 45, "t": "Event-Based Stereo Depth Estimation: A Survey", "y": 2025, "s": "event", "v": "IEEE Transactions on Pattern Analysis and Machine Intelligence", "l": "real-time / efficient", "c": 5, "o": 34, "f": ["event-only", "real-time / efficient"], "d": [], "ft": true, "cb": 55},
+    {"i": 46, "t": "Event-Driven 3D Perception Method Based on Spiking Neural Network with Enhanced Dynamics", "y": 2025, "s": "event", "v": "International Conference on Machine Manufacturing and Intelligent Control (ICMMIC)", "l": "spiking/neuromorphic hardware", "c": 0, "o": 1, "f": ["spiking/neuromorphic hardware", "real-time / efficient"], "d": [], "ft": false, "cb": 0},
+    {"i": 48, "t": "Learning Motion and Disparity Prior for Event-based Stereo", "y": 2025, "s": "event", "v": "International Conference on Automation, Control and Robots (ICACR)", "l": "self/semi-supervised", "c": 0, "o": 5, "f": ["event-only", "self/semi-supervised"], "d": ["MVSEC", "DSEC"], "ft": false, "cb": 0},
+    {"i": 51, "t": "PPMStereo: Pick-and-Play Memory Construction for Consistent Dynamic Stereo Matching", "y": 2025, "s": "temporal", "v": "neural information processing systems", "l": "recurrent/temporal fusion", "c": 0, "o": 5, "f": ["recurrent/temporal fusion", "real-time / efficient"], "d": ["Sintel"], "ft": true, "cb": 1},
+    {"i": 53, "t": "SPECTRA: Synchronized Stereo Event-Camera Driving Dataset for Diverse Perception Tasks", "y": 2025, "s": "event", "v": "HAL", "l": "real-time / efficient", "c": 0, "o": 0, "f": ["event-only", "real-time / efficient"], "d": ["SPECTRA"], "ft": false, "cb": 0},
+    {"i": 56, "t": "Stereo Any Video: Temporally Consistent Stereo Matching", "y": 2025, "s": "temporal", "v": "IEEE/CVF International Conference on Computer Vision (ICCV)", "l": "zero-shot / generalization", "c": 2, "o": 7, "f": ["cost volume / 3D CNN", "zero-shot / generalization"], "d": [], "ft": true, "cb": 15},
+    {"i": 57, "t": "Stereo4D: Learning How Things Move in 3D from Internet Stereo Videos", "y": 2025, "s": "temporal", "v": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings", "l": "zero-shot / generalization", "c": 0, "o": 4, "f": ["cost volume / 3D CNN", "zero-shot / generalization"], "d": [], "ft": true, "cb": 109},
+    {"i": 58, "t": "Temporal Stereo Matching From Event Cameras via Joint Learning With Stereoscopic Flow", "y": 2025, "s": "event", "v": "IEEE Transactions on Pattern Analysis and Machine Intelligence", "l": "recurrent/temporal fusion", "c": 0, "o": 7, "f": ["event-only", "recurrent/temporal fusion"], "d": ["MVSEC", "DSEC", "M3ED"], "ft": true, "cb": 2},
+    {"i": 60, "t": "URNet: uncertainty-aware refinement network for event-based stereo depth estimation", "y": 2025, "s": "event", "v": "Visual Intelligence", "l": "real-time / efficient", "c": 0, "o": 4, "f": ["event-only", "real-time / efficient"], "d": ["DSEC"], "ft": true, "cb": 12},
+    {"i": 63, "t": "A Flexible Recursive Network for Video Stereo Matching Based on Residual Estimation", "y": 2024, "s": "temporal", "v": "arXiv", "l": "recurrent/temporal fusion", "c": 0, "o": 0, "f": ["recurrent/temporal fusion", "real-time / efficient"], "d": [], "ft": true, "cb": 0},
+    {"i": 64, "t": "Depth cue fusion for event-based stereo depth estimation", "y": 2024, "s": "event", "v": "Information Fusion", "l": "event-only", "c": 1, "o": 11, "f": ["event-only"], "d": [], "ft": false, "cb": 16},
+    {"i": 65, "t": "Depth from Asymmetric Frame-Event Stereo: A Divide-and-Conquer Approach", "y": 2024, "s": "event", "v": "IEEE Winter Conference on Applications of Computer Vision", "l": "event–frame fusion", "c": 5, "o": 9, "f": ["event-only", "event–frame fusion", "recurrent/temporal fusion", "cost volume / 3D CNN"], "d": [], "ft": true, "cb": 17},
+    {"i": 68, "t": "Event-Based Stereo Depth Estimation by Temporal-Spatial Context Learning", "y": 2024, "s": "event", "v": "IEEE Signal Processing Letters", "l": "recurrent/temporal fusion", "c": 7, "o": 5, "f": ["event-only", "recurrent/temporal fusion"], "d": [], "ft": false, "cb": 16},
+    {"i": 69, "t": "Event-intensity Stereo with Cross-modal Fusion and Contrast", "y": 2024, "s": "event", "v": "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)", "l": "event–frame fusion", "c": 0, "o": 7, "f": ["event-only", "event–frame fusion", "real-time / efficient"], "d": [], "ft": false, "cb": 2},
+    {"i": 70, "t": "Focus on your Geometry: Exploiting the Potential of Multi-Frame Stereo Depth Estimation Pre-training for 3D Object Detection", "y": 2024, "s": "temporal", "v": "International Joint Conference on Neural Networks (IJCNN)", "l": "recurrent/temporal fusion", "c": 0, "o": 0, "f": ["recurrent/temporal fusion"], "d": ["nuScenes"], "ft": false, "cb": 1},
+    {"i": 74, "t": "Match-Stereo-Videos: Bidirectional Alignment for Consistent Dynamic Stereo Matching", "y": 2024, "s": "temporal", "v": "Lecture notes in computer science", "l": "untagged", "c": 5, "o": 5, "f": [], "d": [], "ft": true, "cb": 31},
+    {"i": 77, "t": "Stereo Matching in Time: 100+ FPS Video Stereo Matching for Extended Reality", "y": 2024, "s": "temporal", "v": "IEEE Winter Conference on Applications of Computer Vision", "l": "real-time / efficient", "c": 6, "o": 3, "f": ["real-time / efficient"], "d": [], "ft": true, "cb": 24},
+    {"i": 91, "t": "Frame of Events: A Low-latency Resource-efficient Approach for Stereo Depth Maps", "y": 2023, "s": "event", "v": "International Conference on Automation, Robotics and Applications", "l": "event–frame fusion", "c": 0, "o": 0, "f": ["event–frame fusion", "recurrent/temporal fusion", "real-time / efficient"], "d": [], "ft": false, "cb": 1},
+    {"i": 92, "t": "Learning Adaptive Dense Event Stereo from the Image Domain", "y": 2023, "s": "event", "v": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings", "l": "self/semi-supervised", "c": 5, "o": 8, "f": ["event-only", "self/semi-supervised", "zero-shot / generalization"], "d": [], "ft": true, "cb": 29},
+    {"i": 93, "t": "Recurrent convolutional model based on gated spiking neural P system for stereo matching networks", "y": 2023, "s": "temporal", "v": "Applied Intelligence", "l": "recurrent/temporal fusion", "c": 0, "o": 1, "f": ["recurrent/temporal fusion"], "d": [], "ft": false, "cb": 2},
+    {"i": 94, "t": "Stereo Depth Estimation Based on Adaptive Stacks from Event Cameras", "y": 2023, "s": "event", "v": "Annual Conference of the IEEE Industrial Electronics Society (IECON)", "l": "real-time / efficient", "c": 3, "o": 5, "f": ["event-only", "real-time / efficient"], "d": [], "ft": false, "cb": 7},
+    {"i": 95, "t": "TemporalStereo: Efficient Spatial-Temporal Stereo Matching Network", "y": 2023, "s": "temporal", "v": "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)", "l": "cost volume / 3D CNN", "c": 9, "o": 2, "f": ["cost volume / 3D CNN", "real-time / efficient"], "d": ["TartanAir", "SceneFlow", "KITTI 2015", "KITTI 2012", "KITTI"], "ft": true, "cb": 31},
+    {"i": 96, "t": "Temporally Consistent Online Depth Estimation in Dynamic Scenes", "y": 2023, "s": "temporal", "v": "IEEE Winter Conference on Applications of Computer Vision", "l": "untagged", "c": 6, "o": 1, "f": [], "d": [], "ft": true, "cb": 46},
+    {"i": 100, "t": "Two-stage cross-fusion network for stereo event-based depth estimation", "y": 2023, "s": "event", "v": "Expert Systems with Applications", "l": "untagged", "c": 8, "o": 10, "f": [], "d": [], "ft": false, "cb": 28},
+    {"i": 104, "t": "Discrete time convolution for fast event-based stereo", "y": 2022, "s": "event", "v": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings", "l": "real-time / efficient", "c": 21, "o": 5, "f": ["event-only", "real-time / efficient"], "d": ["MVSEC", "DSEC"], "ft": true, "cb": 54},
+    {"i": 106, "t": "Event-Image Fusion Stereo Using Cross-Modality Feature Propagation", "y": 2022, "s": "event", "v": "Proceedings of the AAAI Conference on Artificial Intelligence", "l": "event–frame fusion", "c": 12, "o": 5, "f": ["event-only", "event–frame fusion"], "d": [], "ft": false, "cb": 36},
+    {"i": 107, "t": "Event-based Stereo Depth Estimation from Ego-motion using Ray Density Fusion", "y": 2022, "s": "event", "v": "arXiv", "l": "event-only", "c": 0, "o": 2, "f": ["event-only"], "d": [], "ft": true, "cb": 5},
+    {"i": 110, "t": "Learning Local Event-based Descriptor for Patch-based Stereo Matching", "y": 2022, "s": "event", "v": "Proceedings - IEEE International Conference on Robotics and Automation/Proceedings", "l": "real-time / efficient", "c": 3, "o": 7, "f": ["event-only", "real-time / efficient"], "d": ["Event Camera Dataset"], "ft": false, "cb": 10},
+    {"i": 111, "t": "Learning Stereo Depth Estimation with Bio-Inspired Spike Cameras", "y": 2022, "s": "event", "v": "IEEE International Conference on Multimedia and Expo (ICME)", "l": "event–frame fusion", "c": 2, "o": 0, "f": ["event-only", "event–frame fusion", "cost volume / 3D CNN"], "d": [], "ft": false, "cb": 36},
+    {"i": 113, "t": "Occlusion Robust Depth Estimation from Binocular Stereo Video", "y": 2022, "s": "temporal", "v": "Mathematical Statistician and Engineering Applications", "l": "untagged", "c": 0, "o": 0, "f": [], "d": [], "ft": true, "cb": 0},
+    {"i": 114, "t": "Real-Time Hetero-Stereo Matching for Event and Frame Camera With Aligned Events Using Maximum Shift Distance", "y": 2022, "s": "event", "v": "IEEE Robotics and Automation Letters", "l": "event–frame fusion", "c": 3, "o": 6, "f": ["event-only", "event–frame fusion", "real-time / efficient"], "d": ["DSEC"], "ft": false, "cb": 14},
+    {"i": 116, "t": "Self-Supervised Intensity-Event Stereo Matching", "y": 2022, "s": "event", "v": "Journal of Imaging Science and Technology", "l": "event–frame fusion", "c": 2, "o": 3, "f": ["event-only", "event–frame fusion", "self/semi-supervised"], "d": [], "ft": true, "cb": 8},
+    {"i": 117, "t": "Spiking Cooperative Network Implemented on FPGA for Real-Time Event-Based Stereo System", "y": 2022, "s": "event", "v": "IEEE Access", "l": "spiking/neuromorphic hardware", "c": 2, "o": 4, "f": ["spiking/neuromorphic hardware", "event-only", "real-time / efficient"], "d": [], "ft": false, "cb": 5},
+    {"i": 118, "t": "Stereo Depth from Events Cameras: Concentrate and Focus on the Future", "y": 2022, "s": "event", "v": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings", "l": "event-only", "c": 21, "o": 6, "f": ["event-only"], "d": [], "ft": true, "cb": 103},
+    {"i": 119, "t": "Stereo Video Depth Estimation Based on Disparity Map Propagation", "y": 2022, "s": "temporal", "v": "IEEE International Conference on Recent Advances in Systems Science and Engineering (RASSE)", "l": "untagged", "c": 0, "o": 0, "f": [], "d": [], "ft": false, "cb": 0},
+    {"i": 120, "t": "Unsupervised Deep Event Stereo for Depth Estimation", "y": 2022, "s": "event", "v": "IEEE Transactions on Circuits and Systems for Video Technology", "l": "self/semi-supervised", "c": 6, "o": 9, "f": ["event-only", "self/semi-supervised"], "d": [], "ft": false, "cb": 47},
+    {"i": 121, "t": "A Benchmark Environment for Neuromorphic Stereo Vision", "y": 2021, "s": "event", "v": "Frontiers in Robotics and AI", "l": "spiking/neuromorphic hardware", "c": 1, "o": 6, "f": ["spiking/neuromorphic hardware", "event-only", "real-time / efficient"], "d": [], "ft": true, "cb": 4},
+    {"i": 122, "t": "Accurate depth estimation from a hybrid event-RGB stereo setup", "y": 2021, "s": "event", "v": "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)", "l": "event–frame fusion", "c": 4, "o": 3, "f": ["event-only", "event–frame fusion"], "d": [], "ft": false, "cb": 19},
+    {"i": 125, "t": "Deep Event Stereo Leveraged by Event-to-Image Translation", "y": 2021, "s": "event", "v": "Proceedings of the AAAI Conference on Artificial Intelligence", "l": "real-time / efficient", "c": 18, "o": 6, "f": ["event-only", "real-time / efficient"], "d": [], "ft": false, "cb": 44},
+    {"i": 126, "t": "Dense spatio‐temporal stereo matching for intelligent driving systems", "y": 2021, "s": "temporal", "v": "IET Image Processing", "l": "untagged", "c": 0, "o": 2, "f": [], "d": [], "ft": false, "cb": 2},
+    {"i": 127, "t": "Event-Intensity Stereo: Estimating Depth by the Best of Both Worlds", "y": 2021, "s": "event", "v": "IEEE/CVF International Conference on Computer Vision (ICCV)", "l": "event–frame fusion", "c": 24, "o": 6, "f": ["event-only", "event–frame fusion", "real-time / efficient"], "d": [], "ft": true, "cb": 55},
+    {"i": 129, "t": "STADIE-Net: Stagewise Disparity Estimation from Stereo Event-based Cameras", "y": 2021, "s": "event", "v": "HAL", "l": "untagged", "c": 0, "o": 0, "f": [], "d": ["DSEC"], "ft": false, "cb": 0},
+    {"i": 130, "t": "Stereo Hybrid Event-Frame (SHEF) Cameras for 3D Perception", "y": 2021, "s": "event", "v": "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)", "l": "event–frame fusion", "c": 5, "o": 4, "f": ["event-only", "event–frame fusion"], "d": [], "ft": true, "cb": 40},
+    {"i": 133, "t": "A Spike-Based Neuromorphic Architecture of Stereo Vision", "y": 2020, "s": "event", "v": "Frontiers in Neurorobotics", "l": "spiking/neuromorphic hardware", "c": 2, "o": 7, "f": ["spiking/neuromorphic hardware", "real-time / efficient"], "d": [], "ft": true, "cb": 52},
+    {"i": 142, "t": "A spike-based neuromorphic stereo architecture for active vision", "y": 2019, "s": "event", "v": "Zurich Open Repository and Archive (University of Zurich)", "l": "spiking/neuromorphic hardware", "c": 0, "o": 0, "f": ["spiking/neuromorphic hardware", "event-only"], "d": [], "ft": false, "cb": 0},
+    {"i": 145, "t": "Creating an Obstacle Memory Through Event-Based Stereo Vision and Robotic Proprioception", "y": 2019, "s": "event", "v": "IEEE International Conference on Automation Science and Engineering (CASE)", "l": "spiking/neuromorphic hardware", "c": 0, "o": 4, "f": ["spiking/neuromorphic hardware", "event-only", "recurrent/temporal fusion", "real-time / efficient"], "d": [], "ft": false, "cb": 5},
+    {"i": 146, "t": "Event-Based Algorithms for Geometric Computer Vision", "y": 2019, "s": "event", "v": "ScholarlyCommons (University of Pennsylvania)", "l": "self/semi-supervised", "c": 0, "o": 0, "f": ["event-only", "self/semi-supervised"], "d": [], "ft": false, "cb": 1},
+    {"i": 151, "t": "Multi-frame stereo matching with edges, planes, and superpixels", "y": 2019, "s": "temporal", "v": "Image and Vision Computing", "l": "recurrent/temporal fusion", "c": 0, "o": 0, "f": ["recurrent/temporal fusion"], "d": [], "ft": false, "cb": 25},
+    {"i": 152, "t": "Neuromorphic Stereo Vision: A Survey of Bio-Inspired Sensors and Algorithms", "y": 2019, "s": "event", "v": "Frontiers in Neurorobotics", "l": "spiking/neuromorphic hardware", "c": 10, "o": 7, "f": ["spiking/neuromorphic hardware", "event-only"], "d": [], "ft": true, "cb": 87},
+    {"i": 155, "t": "OpenCL-based FPGA accelerator for disparity map generation with stereoscopic event cameras", "y": 2019, "s": "event", "v": "arXiv", "l": "spiking/neuromorphic hardware", "c": 0, "o": 3, "f": ["spiking/neuromorphic hardware", "event-only", "real-time / efficient"], "d": [], "ft": true, "cb": 2},
+    {"i": 157, "t": "Stereo Event Lifetime and Disparity Estimation for Dynamic Vision Sensors", "y": 2019, "s": "event", "v": "European Conference on Mobile Robots", "l": "untagged", "c": 2, "o": 2, "f": [], "d": [], "ft": true, "cb": 5},
+    {"i": 160, "t": "Using Temporal Correlation to Optimize Stereo Matching in Video Sequences", "y": 2019, "s": "temporal", "v": "IEICE Transactions on Information and Systems", "l": "recurrent/temporal fusion", "c": 0, "o": 2, "f": ["recurrent/temporal fusion", "real-time / efficient"], "d": [], "ft": false, "cb": 7},
+    {"i": 163, "t": "A Low Power, High Throughput, Fully Event-Based Stereo System", "y": 2018, "s": "event", "v": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings", "l": "real-time / efficient", "c": 10, "o": 5, "f": ["event-only", "real-time / efficient"], "d": [], "ft": false, "cb": 73},
+    {"i": 165, "t": "An Active Approach to Solving the Stereo Matching Problem using Event-Based Sensors", "y": 2018, "s": "event", "v": "IEEE International Symposium on Circuits and Systems proceedings", "l": "real-time / efficient", "c": 3, "o": 1, "f": ["real-time / efficient"], "d": ["VECtor"], "ft": false, "cb": 32},
+    {"i": 168, "t": "Disparity Map Algorithm Based on Edge Preserving Filter for Stereo Video Processing", "y": 2018, "s": "temporal", "v": "Journal of Telecommunication Electronic and Computer Engineering (JTEC)", "l": "untagged", "c": 0, "o": 0, "f": [], "d": ["Middlebury", "KITTI"], "ft": true, "cb": 5},
+    {"i": 169, "t": "Disparity estimation in stereo video sequence with adaptive spatiotemporally consistent constraints", "y": 2018, "s": "temporal", "v": "The Visual Computer", "l": "untagged", "c": 0, "o": 2, "f": [], "d": [], "ft": false, "cb": 3},
+    {"i": 170, "t": "Event-based stereo matching using semiglobal matching", "y": 2018, "s": "event", "v": "International Journal of Advanced Robotic Systems", "l": "real-time / efficient", "c": 4, "o": 2, "f": ["event-only", "real-time / efficient"], "d": [], "ft": false, "cb": 22},
+    {"i": 173, "t": "Fast spatio-temporal stereo matching method for omnidirectional images", "y": 2018, "s": "temporal", "v": "International Conference on Wireless Networks and Mobile Communications (WINCOM)", "l": "untagged", "c": 1, "o": 1, "f": [], "d": [], "ft": false, "cb": 2},
+    {"i": 174, "t": "High-quality depth maps acquisition for RGB-D data", "y": 2018, "s": "temporal", "v": "UTS ePRESS (University of Technology Sydney)", "l": "cost volume / 3D CNN", "c": 0, "o": 0, "f": ["cost volume / 3D CNN"], "d": ["Middlebury"], "ft": true, "cb": 0},
+    {"i": 179, "t": "Microsaccades for Neuromorphic Stereo Vision", "y": 2018, "s": "event", "v": "Lecture notes in computer science", "l": "untagged", "c": 5, "o": 1, "f": [], "d": [], "ft": false, "cb": 14},
+    {"i": 180, "t": "Open-World Stereo Video Matching with Deep RNN", "y": 2018, "s": "temporal", "v": "Lecture notes in computer science", "l": "untagged", "c": 5, "o": 1, "f": [], "d": [], "ft": true, "cb": 86},
+    {"i": 182, "t": "The Multivehicle Stereo Event Camera Dataset: An Event Camera Dataset for 3D Perception", "y": 2018, "s": "event", "v": "IEEE Robotics and Automation Letters", "l": "real-time / efficient", "c": 30, "o": 2, "f": ["event-only", "real-time / efficient"], "d": ["Event Camera Dataset"], "ft": true, "cb": 760},
+    {"i": 183, "t": "Video Stereo Matching with Temporally Consistent Belief Propagation", "y": 2018, "s": "event", "v": "IEEE International Conference on Multimedia and Expo (ICME)", "l": "recurrent/temporal fusion", "c": 0, "o": 1, "f": ["recurrent/temporal fusion"], "d": [], "ft": false, "cb": 2},
+    {"i": 185, "t": "A spiking neural network model of 3D perception for event-based neuromorphic stereo vision systems", "y": 2017, "s": "event", "v": "Scientific Reports", "l": "spiking/neuromorphic hardware", "c": 18, "o": 0, "f": ["spiking/neuromorphic hardware", "real-time / efficient"], "d": [], "ft": true, "cb": 131},
+    {"i": 187, "t": "Adaptive spatiotemporal similarity measure for a consistent depth maps", "y": 2017, "s": "temporal", "v": "International Conference on Computer Applications and Information Processing Technology (CAIPT)", "l": "untagged", "c": 0, "o": 0, "f": [], "d": [], "ft": false, "cb": 2},
+    {"i": 191, "t": "Disparity estimation in stereo videos using spatio-temporal disparity hyperplane models", "y": 2017, "s": "temporal", "v": "IEEE International Conference on Acoustics Speech and Signal Processing", "l": "untagged", "c": 1, "o": 0, "f": [], "d": [], "ft": false, "cb": 3},
+    {"i": 194, "t": "Event-Based Stereo Depth Estimation Using Belief Propagation", "y": 2017, "s": "event", "v": "Frontiers in Neuroscience", "l": "recurrent/temporal fusion", "c": 14, "o": 0, "f": ["event-only", "recurrent/temporal fusion", "real-time / efficient"], "d": [], "ft": true, "cb": 59},
+    {"i": 195, "t": "Event-driven stereo vision algorithm based on silicon retina sensors", "y": 2017, "s": "event", "v": "International Conference Radioelektronika", "l": "spiking/neuromorphic hardware", "c": 2, "o": 0, "f": ["spiking/neuromorphic hardware", "event-only", "real-time / efficient"], "d": [], "ft": false, "cb": 7},
+    {"i": 196, "t": "Fast Multi-frame Stereo Scene Flow with Motion Segmentation", "y": 2017, "s": "temporal", "v": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings", "l": "recurrent/temporal fusion", "c": 1, "o": 1, "f": ["recurrent/temporal fusion", "real-time / efficient"], "d": ["KITTI 2015", "KITTI", "Sintel"], "ft": true, "cb": 48},
+    {"i": 200, "t": "Improved Cooperative Stereo Matching for Dynamic Vision Sensors with Ground Truth Evaluation", "y": 2017, "s": "event", "v": "IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)", "l": "untagged", "c": 12, "o": 0, "f": [], "d": [], "ft": false, "cb": 40},
+    {"i": 201, "t": "Robust Dense Depth Maps Generations from Sparse DVS Stereos", "y": 2017, "s": "event", "v": "British Machine Vision Conference (BMVC)", "l": "real-time / efficient", "c": 7, "o": 0, "f": ["event-only", "real-time / efficient"], "d": [], "ft": false, "cb": 27},
+    {"i": 203, "t": "Spiking Cooperative Stereo-Matching at 2 ms Latency with Neuromorphic Hardware", "y": 2017, "s": "event", "v": "Lecture notes in computer science", "l": "spiking/neuromorphic hardware", "c": 14, "o": 0, "f": ["spiking/neuromorphic hardware"], "d": [], "ft": false, "cb": 44},
+    {"i": 204, "t": "Stereo matching with temporal consistency using an upright pinhole model", "y": 2017, "s": "temporal", "v": "Illinois Digital Environment for Access to Learning and Scholarship (University of Illinois at Urbana-Champaign)", "l": "recurrent/temporal fusion", "c": 0, "o": 0, "f": ["recurrent/temporal fusion"], "d": [], "ft": true, "cb": 0},
+    {"i": 205, "t": "A Large Dataset to Train Convolutional Networks for Disparity, Optical Flow, and Scene Flow Estimation", "y": 2016, "s": "temporal", "v": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings", "l": "real-time / efficient", "c": 24, "o": 0, "f": ["real-time / efficient"], "d": [], "ft": true, "cb": 3463},
+    {"i": 207, "t": "Can Neuromorphic Computer Vision Inform Vision Science? Disparity Estimation as a Case Study", "y": 2016, "s": "event", "v": "Purdue e-Pubs (Purdue University System)", "l": "real-time / efficient", "c": 0, "o": 0, "f": ["real-time / efficient"], "d": [], "ft": false, "cb": 1},
+    {"i": 208, "t": "Compressive temporal stereo-vision imaging", "y": 2016, "s": "temporal", "v": "Imaging and Applied Optics", "l": "untagged", "c": 0, "o": 0, "f": [], "d": [], "ft": false, "cb": 4},
+    {"i": 209, "t": "Consistent depth maps estimation from binocular stereo video sequence", "y": 2016, "s": "temporal", "v": "Journal of Shanghai Jiaotong University (Science)", "l": "untagged", "c": 0, "o": 0, "f": [], "d": [], "ft": false, "cb": 2},
+    {"i": 210, "t": "Context-aware event-driven stereo matching", "y": 2016, "s": "event", "v": "Proceedings - International Conference on Image Processing", "l": "untagged", "c": 11, "o": 0, "f": [], "d": [], "ft": false, "cb": 27},
+    {"i": 211, "t": "Event-based neuromorphic stereo vision", "y": 2016, "s": "event", "v": "Zurich Open Repository and Archive (University of Zurich)", "l": "untagged", "c": 0, "o": 0, "f": [], "d": [], "ft": false, "cb": 0},
+    {"i": 213, "t": "Fast spatio-temporal stereo matching for advanced driver assistance systems", "y": 2016, "s": "temporal", "v": "Neurocomputing", "l": "untagged", "c": 4, "o": 0, "f": [], "d": [], "ft": false, "cb": 26},
+    {"i": 215, "t": "Quality preserving depth estimation in sequential stereo images", "y": 2016, "s": "temporal", "v": "Asia-Pacific Signal and Information Processing Association Annual Summit and Conference (APSIPA ASC)", "l": "recurrent/temporal fusion", "c": 0, "o": 0, "f": ["recurrent/temporal fusion", "real-time / efficient"], "d": [], "ft": false, "cb": 1},
+    {"i": 217, "t": "Robust spatiotemporal stereo against image motion and temporal disparity variation", "y": 2016, "s": "temporal", "v": "Electronics Letters", "l": "untagged", "c": 0, "o": 0, "f": [], "d": [], "ft": false, "cb": 0},
+    {"i": 218, "t": "Temporal consistent stereo matching approach for road applications", "y": 2016, "s": "temporal", "v": "IEEE/ACS International Conference on Computer Systems and Applications (AICCSA)", "l": "real-time / efficient", "c": 0, "o": 1, "f": ["real-time / efficient"], "d": [], "ft": false, "cb": 4},
+    {"i": 219, "t": "Temporally coherent disparity maps using CRFs with fast 4D filtering", "y": 2016, "s": "temporal", "v": "IPSJ Transactions on Computer Vision and Applications", "l": "cost volume / 3D CNN", "c": 0, "o": 0, "f": ["cost volume / 3D CNN"], "d": [], "ft": true, "cb": 1}
+  ],
+  "ext": [
+    {"id": "e466255", "t": "Event-Based Stereo Matching Approaches for Frameless Address Event Stereo Data", "y": 2011, "c": 17, "g": false},
+    {"id": "e179067", "t": "SMARTCAM FOR REAL-TIME STEREO VISION - Address-event Based Embedded System", "y": 2007, "c": 11, "g": false},
+    {"id": "e219001", "t": "Asynchronous Event-based Cooperative Stereo Matching Using Neuromorphic Silicon Retinas", "y": 2015, "c": 19, "g": false},
+    {"id": "e927439", "t": "Bio-inspired Stereo Vision System with Silicon Retina Imagers", "y": 2009, "c": 8, "g": false},
+    {"id": "e161374", "t": "Event-driven stereo matching for real-time 3D panoramic vision", "y": 2015, "c": 9, "g": false},
+    {"id": "e132639", "t": "Dynamic stereo vision system for real-time tracking", "y": 2010, "c": 8, "g": false},
+    {"id": "e574277", "t": "A 128×128 120 dB 15 µs Latency Asynchronous Temporal Contrast Vision Sensor", "y": 2008, "c": 22, "g": false},
+    {"id": "e989767", "t": "Asynchronous Event-Based Binocular Stereo Matching", "y": 2011, "c": 23, "g": false},
+    {"id": "e660534", "t": "On the use of orientation filters for 3D reconstruction in event-driven stereo vision", "y": 2014, "c": 17, "g": false},
+    {"id": "e311953", "t": "Asynchronous Stereo Vision for Event-Driven Dynamic Stereo Sensor Using an Adaptive Cooperative Approach", "y": 2013, "c": 18, "g": false},
+    {"id": "e415119", "t": "Event-based 3D reconstruction from neuromorphic retinas", "y": 2013, "c": 11, "g": false},
+    {"id": "e248802", "t": "Stereo Processing by Semiglobal Matching and Mutual Information", "y": 2007, "c": 25, "g": false},
+    {"id": "e066425", "t": "Are we ready for autonomous driving? The KITTI vision benchmark suite", "y": 2012, "c": 16, "g": false},
+    {"id": "e617923", "t": "Cooperative Computation of Stereo Disparity", "y": 1976, "c": 12, "g": false},
+    {"id": "e800299", "t": "EMVS: Event-Based Multi-View Stereo—3D Reconstruction with an Event Camera in Real-Time", "y": 2017, "c": 11, "g": true},
+    {"id": "e185291", "t": "Ultimate SLAM? Combining Events, Images, and IMU for Robust Visual SLAM in HDR and High-Speed Scenarios", "y": 2018, "c": 7, "g": false},
+    {"id": "e181989", "t": "Realtime Time Synchronized Event-Based Stereo", "y": 2018, "c": 18, "g": true},
+    {"id": "e368857", "t": "A Unifying Contrast Maximization Framework for Event Cameras, with Applications to Motion, Depth, and Optical Flow Estimation", "y": 2018, "c": 8, "g": false},
+    {"id": "e842147", "t": "Neuromorphic Event-Based Generalized Time-Based Stereovision", "y": 2018, "c": 10, "g": true},
+    {"id": "e478207", "t": "Semi-dense 3D Reconstruction with a Stereo Event Camera", "y": 2018, "c": 16, "g": true},
+    {"id": "e275768", "t": "Unsupervised Event-Based Learning of Optical Flow, Depth, and Egomotion", "y": 2019, "c": 16, "g": false},
+    {"id": "e617879", "t": "Group-Wise Correlation Stereo Network", "y": 2019, "c": 20, "g": false},
+    {"id": "e462813", "t": "Learning an Event Sequence Embedding for Dense Event-Based Deep Stereo", "y": 2019, "c": 29, "g": true},
+    {"id": "e838455", "t": "Event-Based Vision: A Survey", "y": 2020, "c": 21, "g": false},
+    {"id": "e205958", "t": "DSEC: A Stereo Event Camera Dataset for Driving Scenarios", "y": 2021, "c": 24, "g": true},
+    {"id": "e038475", "t": "Selection and Cross Similarity for Event-Image Deep Stereo", "y": 2022, "c": 17, "g": false},
+    {"id": "e952491", "t": "Temporal Event Stereo via Joint Learning with Stereoscopic Flow", "y": 2024, "c": 12, "g": false},
+    {"id": "e147880", "t": "FoundationStereo: Zero-Shot Stereo Matching", "y": 2025, "c": 9, "g": false},
+    {"id": "e651262", "t": "FlowNet: Learning Optical Flow with Convolutional Networks", "y": 2015, "c": 8, "g": false},
+    {"id": "e231069", "t": "End-to-End Learning of Geometry and Context for Deep Stereo Regression", "y": 2017, "c": 25, "g": false},
+    {"id": "e172931", "t": "EV-FlowNet: Self-Supervised Optical Flow Estimation for Event-based Cameras", "y": 2018, "c": 9, "g": false},
+    {"id": "e813711", "t": "GA-Net: Guided Aggregation Net for End-To-End Stereo Matching", "y": 2019, "c": 23, "g": false},
+    {"id": "e619659", "t": "Pyramid Stereo Matching Network", "y": 2018, "c": 32, "g": false},
+    {"id": "e908659", "t": "RAFT: Recurrent All-Pairs Field Transforms for Optical Flow", "y": 2020, "c": 14, "g": false},
+    {"id": "e265017", "t": "RAFT-Stereo: Multilevel Recurrent Field Transforms for Stereo Matching", "y": 2021, "c": 15, "g": false},
+    {"id": "e974755", "t": "A Taxonomy and Evaluation of Dense Two-Frame Stereo Correspondence Algorithms", "y": 2002, "c": 30, "g": false},
+    {"id": "e514115", "t": "AANet: Adaptive Aggregation Network for Efficient Stereo Matching", "y": 2020, "c": 23, "g": false},
+    {"id": "e129140", "t": "U-Net: Convolutional Networks for Biomedical Image Segmentation", "y": 2015, "c": 9, "g": false},
+    {"id": "e193681", "t": "A Survey on Deep Learning Techniques for Stereo-Based Depth Estimation", "y": 2020, "c": 12, "g": false},
+    {"id": "e699404", "t": "High Speed and High Dynamic Range Video with an Event Camera", "y": 2019, "c": 11, "g": false},
+    {"id": "e100184", "t": "A Naturalistic Open Source Movie for Optical Flow Evaluation", "y": 2012, "c": 9, "g": false},
+    {"id": "e301498", "t": "Adam: A Method for Stochastic Optimization", "y": 2014, "c": 10, "g": false},
+    {"id": "e516773", "t": "Fast approximate energy minimization via graph cuts", "y": 2001, "c": 11, "g": false},
+    {"id": "e041313", "t": "Computing the stereo matching cost with a convolutional neural network", "y": 2015, "c": 7, "g": false},
+    {"id": "e646056", "t": "Stereo matching using belief propagation", "y": 2003, "c": 10, "g": false},
+    {"id": "e121744", "t": "Adam: A Method for Stochastic Optimization", "y": 2015, "c": 11, "g": false},
+    {"id": "e038724", "t": "HITNet: Hierarchical Iterative Tile Refinement Network for Real-time Stereo Matching", "y": 2021, "c": 10, "g": false},
+    {"id": "e573759", "t": "CFNet: Cascade and Fused Cost Volume for Robust Stereo Matching", "y": 2021, "c": 11, "g": false},
+    {"id": "e871721", "t": "Practical Stereo Matching via Cascaded Recurrent Network with Adaptive Correlation", "y": 2022, "c": 14, "g": false},
+    {"id": "e071550", "t": "Iterative Geometry Encoding Volume for Stereo Matching", "y": 2023, "c": 12, "g": false},
+    {"id": "e178290", "t": "A QVGA 143 dB Dynamic Range Frame-Free PWM Image Sensor With Lossless Pixel-Level Video Compression and Time-Domain CDS", "y": 2010, "c": 11, "g": false},
+    {"id": "e754131", "t": "Selective-Stereo: Adaptive Frequency Information Selection for Stereo Matching", "y": 2024, "c": 9, "g": false},
+    {"id": "e093919", "t": "Object scene flow for autonomous vehicles", "y": 2015, "c": 17, "g": false},
+    {"id": "e775991", "t": "Deep Residual Learning for Image Recognition", "y": 2016, "c": 11, "g": false},
+    {"id": "e157565", "t": "Event-Based High Dynamic Range Image and Very High Frame Rate Video Generation Using Conditional Generative Adversarial Networks", "y": 2019, "c": 10, "g": false},
+    {"id": "e948248", "t": "A 240 × 180 130 dB 3 µs Latency Global Shutter Spatiotemporal Vision Sensor", "y": 2014, "c": 17, "g": false},
+    {"id": "e388571", "t": "Attention Concatenation Volume for Accurate and Efficient Stereo Matching", "y": 2022, "c": 10, "g": false},
+    {"id": "e384215", "t": "Efficient Deep Learning for Stereo Matching", "y": 2016, "c": 6, "g": false},
+    {"id": "e430142", "t": "Practical Deep Stereo (PDS): Toward applications-friendly deep stereo matching", "y": 2018, "c": 9, "g": false},
+    {"id": "e534289", "t": "Fast Cost-Volume Filtering for Visual Correspondence and Beyond", "y": 2012, "c": 13, "g": false}
+  ],
+  "datasets": [
+    {"id": "DSEC", "t": "DSEC", "c": 10},
+    {"id": "MVSEC", "t": "MVSEC", "c": 6},
+    {"id": "KITTI", "t": "KITTI", "c": 4},
+    {"id": "Event Camera Dataset", "t": "Event Camera Dataset", "c": 3},
+    {"id": "KITTI 2015", "t": "KITTI 2015", "c": 3},
+    {"id": "SceneFlow", "t": "SceneFlow", "c": 2},
+    {"id": "Sintel", "t": "Sintel", "c": 2},
+    {"id": "Middlebury", "t": "Middlebury", "c": 2},
+    {"id": "SPECTRA", "t": "SPECTRA", "c": 1},
+    {"id": "M3ED", "t": "M3ED", "c": 1},
+    {"id": "nuScenes", "t": "nuScenes", "c": 1},
+    {"id": "TartanAir", "t": "TartanAir", "c": 1},
+    {"id": "KITTI 2012", "t": "KITTI 2012", "c": 1},
+    {"id": "VECtor", "t": "VECtor", "c": 1}
+  ],
+  "families": [
+    {"id": "event-only", "t": "event-only", "c": 50},
+    {"id": "real-time / efficient", "t": "real-time / efficient", "c": 43},
+    {"id": "recurrent/temporal fusion", "t": "recurrent/temporal fusion", "c": 21},
+    {"id": "event–frame fusion", "t": "event–frame fusion", "c": 13},
+    {"id": "spiking/neuromorphic hardware", "t": "spiking/neuromorphic hardware", "c": 13},
+    {"id": "cost volume / 3D CNN", "t": "cost volume / 3D CNN", "c": 11},
+    {"id": "self/semi-supervised", "t": "self/semi-supervised", "c": 6},
+    {"id": "zero-shot / generalization", "t": "zero-shot / generalization", "c": 5}
+  ],
+  "cites": [
+    [45, 210],
+    [45, 185],
+    [45, 195],
+    [45, 203],
+    [45, 200],
+    [45, 194],
+    [45, 182],
+    [45, 170],
+    [45, 163],
+    [45, 201],
+    [45, 179],
+    [45, 152],
+    [45, 157],
+    [45, 133],
+    [45, 121],
+    [45, 125],
+    [45, 127],
+    [45, 130],
+    [45, 122],
+    [45, 106],
+    [45, 110],
+    [45, 120],
+    [45, 114],
+    [45, 116],
+    [45, 117],
+    [45, 104],
+    [45, 118],
+    [45, 92],
+    [45, 94],
+    [45, 100],
+    [45, 65],
+    [45, 68],
+    [45, 44],
+    [45, 38],
+    [40, 182],
+    [40, 127],
+    [40, 106],
+    [40, 104],
+    [40, 118],
+    [40, 100],
+    [40, 68],
+    [44, 182],
+    [44, 125],
+    [44, 127],
+    [44, 120],
+    [44, 104],
+    [44, 118],
+    [44, 94],
+    [44, 100],
+    [38, 182],
+    [38, 125],
+    [38, 110],
+    [38, 120],
+    [38, 104],
+    [38, 94],
+    [38, 100],
+    [38, 68],
+    [38, 45],
+    [27, 194],
+    [27, 182],
+    [27, 163],
+    [27, 165],
+    [27, 152],
+    [27, 125],
+    [27, 127],
+    [27, 130],
+    [27, 122],
+    [27, 110],
+    [27, 120],
+    [27, 111],
+    [27, 104],
+    [27, 118],
+    [27, 92],
+    [27, 68],
+    [27, 40],
+    [27, 64],
+    [27, 44],
+    [27, 45],
+    [27, 33],
+    [20, 205],
+    [20, 180],
+    [20, 96],
+    [20, 95],
+    [20, 77],
+    [20, 74],
+    [20, 56],
+    [26, 127],
+    [26, 111],
+    [26, 104],
+    [26, 118],
+    [26, 92],
+    [9, 182],
+    [9, 104],
+    [9, 118],
+    [9, 40],
+    [51, 205],
+    [51, 96],
+    [51, 95],
+    [51, 77],
+    [51, 74],
+    [4, 182],
+    [4, 118],
+    [46, 185],
+    [48, 182],
+    [48, 127],
+    [48, 104],
+    [48, 118],
+    [48, 68],
+    [3, 205],
+    [3, 182],
+    [3, 125],
+    [3, 127],
+    [3, 130],
+    [3, 106],
+    [3, 114],
+    [3, 104],
+    [3, 118],
+    [3, 92],
+    [3, 100],
+    [3, 65],
+    [3, 40],
+    [3, 45],
+    [3, 33],
+    [11, 205],
+    [11, 95],
+    [11, 65],
+    [11, 77],
+    [12, 182],
+    [12, 125],
+    [12, 127],
+    [12, 106],
+    [12, 104],
+    [12, 100],
+    [30, 194],
+    [30, 152],
+    [30, 45],
+    [57, 205],
+    [57, 96],
+    [57, 95],
+    [57, 74],
+    [104, 205],
+    [104, 182],
+    [104, 163],
+    [104, 125],
+    [104, 127],
+    [96, 205],
+    [106, 210],
+    [106, 200],
+    [106, 182],
+    [106, 201],
+    [106, 125],
+    [95, 205],
+    [95, 180],
+    [74, 205],
+    [74, 180],
+    [74, 96],
+    [74, 95],
+    [74, 77],
+    [92, 205],
+    [92, 210],
+    [92, 200],
+    [92, 125],
+    [92, 127],
+    [92, 106],
+    [92, 104],
+    [92, 118],
+    [100, 210],
+    [100, 194],
+    [100, 182],
+    [100, 201],
+    [100, 125],
+    [100, 127],
+    [100, 106],
+    [100, 120],
+    [100, 104],
+    [100, 118],
+    [77, 205],
+    [77, 180],
+    [77, 95],
+    [65, 205],
+    [65, 125],
+    [65, 127],
+    [65, 130],
+    [65, 122],
+    [65, 114],
+    [65, 116],
+    [65, 104],
+    [65, 118],
+    [68, 182],
+    [68, 125],
+    [68, 127],
+    [68, 104],
+    [68, 118],
+    [64, 210],
+    [64, 201],
+    [64, 152],
+    [64, 125],
+    [64, 127],
+    [64, 106],
+    [64, 120],
+    [64, 104],
+    [64, 118],
+    [64, 100],
+    [64, 65],
+    [56, 205],
+    [56, 180],
+    [56, 96],
+    [56, 95],
+    [56, 77],
+    [56, 74],
+    [56, 20],
+    [60, 152],
+    [60, 127],
+    [60, 104],
+    [60, 118],
+    [28, 205],
+    [28, 185],
+    [28, 127],
+    [28, 106],
+    [28, 104],
+    [28, 118],
+    [28, 92],
+    [28, 65],
+    [28, 45],
+    [28, 33],
+    [13, 205],
+    [13, 185],
+    [13, 203],
+    [13, 182],
+    [13, 125],
+    [13, 127],
+    [13, 106],
+    [13, 117],
+    [13, 104],
+    [13, 118],
+    [13, 68],
+    [13, 40],
+    [13, 44],
+    [29, 182],
+    [29, 125],
+    [29, 127],
+    [29, 106],
+    [29, 104],
+    [29, 118],
+    [29, 68],
+    [29, 40],
+    [29, 33],
+    [29, 27],
+    [5, 205],
+    [5, 96],
+    [5, 95],
+    [5, 77],
+    [5, 74],
+    [5, 56],
+    [118, 205],
+    [118, 185],
+    [118, 203],
+    [118, 163],
+    [118, 152],
+    [118, 127],
+    [152, 185],
+    [152, 203],
+    [152, 200],
+    [152, 194],
+    [152, 163],
+    [152, 165],
+    [152, 179],
+    [163, 185],
+    [163, 195],
+    [163, 203],
+    [163, 200],
+    [163, 194],
+    [127, 205],
+    [127, 185],
+    [127, 203],
+    [127, 182],
+    [127, 163],
+    [127, 152],
+    [133, 185],
+    [133, 203],
+    [133, 200],
+    [133, 182],
+    [133, 163],
+    [133, 179],
+    [133, 152],
+    [120, 210],
+    [120, 203],
+    [120, 200],
+    [120, 194],
+    [120, 182],
+    [120, 170],
+    [120, 201],
+    [120, 125],
+    [120, 127],
+    [125, 203],
+    [125, 200],
+    [125, 194],
+    [125, 182],
+    [125, 170],
+    [125, 201],
+    [130, 185],
+    [130, 194],
+    [130, 182],
+    [130, 201],
+    [165, 185],
+    [110, 210],
+    [110, 185],
+    [110, 203],
+    [110, 200],
+    [110, 194],
+    [110, 182],
+    [110, 170],
+    [94, 185],
+    [94, 200],
+    [94, 182],
+    [94, 127],
+    [94, 118],
+    [93, 205],
+    [58, 182],
+    [58, 125],
+    [58, 127],
+    [58, 106],
+    [58, 104],
+    [58, 118],
+    [58, 95],
+    [69, 182],
+    [69, 125],
+    [69, 127],
+    [69, 106],
+    [69, 104],
+    [69, 118],
+    [69, 100],
+    [107, 185],
+    [107, 165],
+    [182, 210],
+    [182, 200],
+    [180, 205],
+    [122, 210],
+    [122, 200],
+    [122, 182],
+    [114, 210],
+    [114, 194],
+    [114, 163],
+    [114, 157],
+    [114, 130],
+    [114, 122],
+    [116, 205],
+    [116, 182],
+    [116, 127],
+    [160, 205],
+    [160, 213],
+    [157, 210],
+    [157, 182],
+    [145, 185],
+    [145, 203],
+    [145, 179],
+    [145, 152],
+    [117, 185],
+    [117, 203],
+    [117, 163],
+    [117, 133],
+    [121, 185],
+    [121, 203],
+    [121, 194],
+    [121, 182],
+    [121, 179],
+    [121, 152],
+    [126, 213],
+    [126, 173],
+    [155, 194],
+    [155, 182],
+    [155, 163],
+    [196, 205],
+    [170, 185],
+    [170, 194],
+    [179, 203],
+    [169, 205],
+    [169, 196],
+    [183, 191],
+    [173, 213],
+    [218, 213]
+  ],
+  "grounds": [
+    [45, "e038475"],
+    [45, "e181989"],
+    [45, "e205958"],
+    [45, "e462813"],
+    [45, "e927439"],
+    [45, "e368857"],
+    [45, "e311953"],
+    [45, "e147880"],
+    [45, "e066425"],
+    [45, "e478207"],
+    [45, "e132639"],
+    [45, "e275768"],
+    [45, "e800299"],
+    [45, "e574277"],
+    [45, "e248802"],
+    [45, "e185291"],
+    [45, "e952491"],
+    [45, "e842147"],
+    [45, "e660534"],
+    [45, "e219001"],
+    [45, "e617923"],
+    [45, "e989767"],
+    [45, "e415119"],
+    [45, "e466255"],
+    [45, "e617879"],
+    [45, "e161374"],
+    [45, "e179067"],
+    [45, "e838455"],
+    [40, "e275768"],
+    [40, "e038475"],
+    [40, "e181989"],
+    [40, "e651262"],
+    [40, "e311953"],
+    [40, "e800299"],
+    [40, "e813711"],
+    [40, "e231069"],
+    [40, "e466255"],
+    [40, "e574277"],
+    [40, "e248802"],
+    [40, "e265017"],
+    [40, "e205958"],
+    [40, "e952491"],
+    [40, "e462813"],
+    [40, "e660534"],
+    [40, "e619659"],
+    [40, "e989767"],
+    [40, "e172931"],
+    [40, "e838455"],
+    [40, "e368857"],
+    [40, "e908659"],
+    [44, "e813711"],
+    [44, "e574277"],
+    [44, "e514115"],
+    [44, "e205958"],
+    [44, "e462813"],
+    [44, "e619659"],
+    [44, "e974755"],
+    [44, "e838455"],
+    [38, "e038475"],
+    [38, "e181989"],
+    [38, "e800299"],
+    [38, "e574277"],
+    [38, "e248802"],
+    [38, "e265017"],
+    [38, "e205958"],
+    [38, "e952491"],
+    [38, "e842147"],
+    [38, "e066425"],
+    [38, "e462813"],
+    [38, "e129140"],
+    [38, "e478207"],
+    [38, "e193681"],
+    [38, "e838455"],
+    [27, "e038475"],
+    [27, "e181989"],
+    [27, "e205958"],
+    [27, "e462813"],
+    [27, "e619659"],
+    [27, "e478207"],
+    [27, "e193681"],
+    [27, "e275768"],
+    [27, "e574277"],
+    [27, "e248802"],
+    [27, "e699404"],
+    [27, "e514115"],
+    [27, "e952491"],
+    [27, "e161374"],
+    [27, "e838455"],
+    [20, "e071550"],
+    [20, "e813711"],
+    [20, "e301498"],
+    [20, "e231069"],
+    [20, "e617879"],
+    [20, "e265017"],
+    [20, "e041313"],
+    [20, "e514115"],
+    [20, "e573759"],
+    [20, "e038724"],
+    [20, "e066425"],
+    [20, "e121744"],
+    [20, "e871721"],
+    [20, "e619659"],
+    [20, "e974755"],
+    [20, "e908659"],
+    [20, "e100184"],
+    [20, "e516773"],
+    [20, "e646056"],
+    [26, "e038724"],
+    [26, "e462813"],
+    [26, "e908659"],
+    [26, "e754131"],
+    [26, "e265017"],
+    [26, "e147880"],
+    [26, "e478207"],
+    [26, "e178290"],
+    [26, "e514115"],
+    [26, "e871721"],
+    [26, "e071550"],
+    [26, "e838455"],
+    [19, "e754131"],
+    [9, "e275768"],
+    [9, "e574277"],
+    [9, "e205958"],
+    [9, "e952491"],
+    [9, "e842147"],
+    [9, "e462813"],
+    [9, "e172931"],
+    [9, "e368857"],
+    [9, "e908659"],
+    [51, "e071550"],
+    [51, "e813711"],
+    [51, "e231069"],
+    [51, "e754131"],
+    [51, "e248802"],
+    [51, "e265017"],
+    [51, "e147880"],
+    [51, "e573759"],
+    [51, "e514115"],
+    [51, "e038724"],
+    [51, "e871721"],
+    [51, "e093919"],
+    [51, "e100184"],
+    [4, "e205958"],
+    [4, "e147880"],
+    [4, "e121744"],
+    [4, "e157565"],
+    [4, "e275768"],
+    [4, "e775991"],
+    [4, "e838455"],
+    [46, "e617923"],
+    [48, "e275768"],
+    [48, "e617879"],
+    [48, "e265017"],
+    [48, "e205958"],
+    [48, "e952491"],
+    [48, "e462813"],
+    [48, "e129140"],
+    [48, "e775991"],
+    [48, "e948248"],
+    [48, "e619659"],
+    [48, "e172931"],
+    [48, "e388571"],
+    [3, "e038475"],
+    [3, "e384215"],
+    [3, "e205958"],
+    [3, "e462813"],
+    [3, "e619659"],
+    [3, "e974755"],
+    [3, "e388571"],
+    [3, "e908659"],
+    [3, "e813711"],
+    [3, "e754131"],
+    [3, "e265017"],
+    [3, "e147880"],
+    [3, "e121744"],
+    [3, "e193681"],
+    [3, "e275768"],
+    [3, "e574277"],
+    [3, "e041313"],
+    [3, "e699404"],
+    [3, "e514115"],
+    [3, "e952491"],
+    [3, "e129140"],
+    [3, "e871721"],
+    [3, "e071550"],
+    [3, "e231069"],
+    [3, "e617879"],
+    [3, "e573759"],
+    [3, "e838455"],
+    [11, "e071550"],
+    [11, "e754131"],
+    [11, "e265017"],
+    [11, "e147880"],
+    [11, "e093919"],
+    [12, "e619659"],
+    [12, "e038475"],
+    [12, "e462813"],
+    [12, "e617879"],
+    [30, "e161374"],
+    [57, "e619659"],
+    [57, "e908659"],
+    [57, "e813711"],
+    [57, "e651262"],
+    [57, "e646056"],
+    [57, "e231069"],
+    [57, "e100184"],
+    [104, "e157565"],
+    [104, "e275768"],
+    [104, "e181989"],
+    [104, "e813711"],
+    [104, "e231069"],
+    [104, "e514115"],
+    [104, "e205958"],
+    [104, "e462813"],
+    [104, "e478207"],
+    [104, "e172931"],
+    [104, "e430142"],
+    [96, "e301498"],
+    [96, "e617879"],
+    [96, "e248802"],
+    [96, "e038724"],
+    [96, "e121744"],
+    [96, "e775991"],
+    [96, "e619659"],
+    [96, "e100184"],
+    [96, "e908659"],
+    [106, "e813711"],
+    [106, "e311953"],
+    [106, "e800299"],
+    [106, "e231069"],
+    [106, "e466255"],
+    [106, "e617879"],
+    [106, "e514115"],
+    [106, "e462813"],
+    [106, "e660534"],
+    [106, "e948248"],
+    [106, "e619659"],
+    [106, "e989767"],
+    [106, "e430142"],
+    [111, "e514115"],
+    [111, "e619659"],
+    [111, "e193681"],
+    [111, "e093919"],
+    [111, "e430142"],
+    [111, "e838455"],
+    [95, "e813711"],
+    [95, "e231069"],
+    [95, "e617879"],
+    [95, "e248802"],
+    [95, "e514115"],
+    [95, "e573759"],
+    [95, "e534289"],
+    [95, "e038724"],
+    [95, "e066425"],
+    [95, "e871721"],
+    [95, "e619659"],
+    [95, "e974755"],
+    [95, "e093919"],
+    [95, "e388571"],
+    [95, "e908659"],
+    [74, "e071550"],
+    [74, "e813711"],
+    [74, "e231069"],
+    [74, "e617879"],
+    [74, "e265017"],
+    [74, "e041313"],
+    [74, "e514115"],
+    [74, "e573759"],
+    [74, "e038724"],
+    [74, "e066425"],
+    [74, "e121744"],
+    [74, "e871721"],
+    [74, "e619659"],
+    [74, "e974755"],
+    [74, "e093919"],
+    [74, "e908659"],
+    [74, "e100184"],
+    [74, "e516773"],
+    [74, "e646056"],
+    [92, "e157565"],
+    [92, "e038475"],
+    [92, "e181989"],
+    [92, "e301498"],
+    [92, "e311953"],
+    [92, "e800299"],
+    [92, "e466255"],
+    [92, "e617879"],
+    [92, "e248802"],
+    [92, "e699404"],
+    [92, "e514115"],
+    [92, "e205958"],
+    [92, "e129140"],
+    [92, "e462813"],
+    [92, "e660534"],
+    [92, "e948248"],
+    [92, "e619659"],
+    [92, "e989767"],
+    [92, "e974755"],
+    [92, "e193681"],
+    [92, "e093919"],
+    [100, "e038475"],
+    [100, "e181989"],
+    [100, "e813711"],
+    [100, "e311953"],
+    [100, "e800299"],
+    [100, "e231069"],
+    [100, "e617879"],
+    [100, "e179067"],
+    [100, "e462813"],
+    [100, "e478207"],
+    [100, "e660534"],
+    [100, "e948248"],
+    [100, "e619659"],
+    [100, "e974755"],
+    [100, "e430142"],
+    [77, "e813711"],
+    [77, "e617879"],
+    [77, "e265017"],
+    [77, "e038724"],
+    [77, "e066425"],
+    [77, "e871721"],
+    [77, "e974755"],
+    [77, "e388571"],
+    [77, "e100184"],
+    [65, "e038475"],
+    [65, "e181989"],
+    [65, "e231069"],
+    [65, "e248802"],
+    [65, "e185291"],
+    [65, "e265017"],
+    [65, "e699404"],
+    [65, "e514115"],
+    [65, "e205958"],
+    [65, "e129140"],
+    [65, "e462813"],
+    [65, "e619659"],
+    [65, "e974755"],
+    [65, "e430142"],
+    [65, "e838455"],
+    [68, "e275768"],
+    [68, "e038475"],
+    [68, "e231069"],
+    [68, "e514115"],
+    [68, "e205958"],
+    [68, "e462813"],
+    [68, "e619659"],
+    [68, "e948248"],
+    [68, "e193681"],
+    [68, "e388571"],
+    [64, "e038475"],
+    [64, "e651262"],
+    [64, "e301498"],
+    [64, "e185291"],
+    [64, "e699404"],
+    [64, "e514115"],
+    [64, "e205958"],
+    [64, "e573759"],
+    [64, "e129140"],
+    [64, "e462813"],
+    [64, "e660534"],
+    [64, "e775991"],
+    [64, "e619659"],
+    [56, "e071550"],
+    [56, "e813711"],
+    [56, "e231069"],
+    [56, "e617879"],
+    [56, "e754131"],
+    [56, "e265017"],
+    [56, "e573759"],
+    [56, "e514115"],
+    [56, "e147880"],
+    [56, "e038724"],
+    [56, "e066425"],
+    [56, "e871721"],
+    [56, "e619659"],
+    [56, "e974755"],
+    [56, "e100184"],
+    [56, "e908659"],
+    [60, "e071550"],
+    [60, "e038475"],
+    [60, "e181989"],
+    [60, "e651262"],
+    [60, "e231069"],
+    [60, "e466255"],
+    [60, "e617879"],
+    [60, "e574277"],
+    [60, "e248802"],
+    [60, "e514115"],
+    [60, "e205958"],
+    [60, "e952491"],
+    [60, "e066425"],
+    [60, "e121744"],
+    [60, "e478207"],
+    [60, "e462813"],
+    [60, "e775991"],
+    [60, "e871721"],
+    [60, "e948248"],
+    [60, "e619659"],
+    [60, "e989767"],
+    [60, "e974755"],
+    [60, "e193681"],
+    [60, "e838455"],
+    [1, "e617923"],
+    [1, "e974755"],
+    [28, "e038475"],
+    [28, "e205958"],
+    [28, "e038724"],
+    [28, "e462813"],
+    [28, "e974755"],
+    [28, "e388571"],
+    [28, "e908659"],
+    [28, "e311953"],
+    [28, "e265017"],
+    [28, "e147880"],
+    [28, "e478207"],
+    [28, "e193681"],
+    [28, "e132639"],
+    [28, "e952491"],
+    [28, "e871721"],
+    [28, "e071550"],
+    [28, "e231069"],
+    [28, "e573759"],
+    [28, "e838455"],
+    [13, "e157565"],
+    [13, "e038475"],
+    [13, "e813711"],
+    [13, "e574277"],
+    [13, "e514115"],
+    [13, "e205958"],
+    [13, "e952491"],
+    [13, "e193681"],
+    [13, "e838455"],
+    [29, "e071550"],
+    [29, "e275768"],
+    [29, "e038475"],
+    [29, "e301498"],
+    [29, "e800299"],
+    [29, "e231069"],
+    [29, "e617879"],
+    [29, "e754131"],
+    [29, "e205958"],
+    [29, "e952491"],
+    [29, "e462813"],
+    [29, "e619659"],
+    [29, "e908659"],
+    [5, "e071550"],
+    [5, "e813711"],
+    [5, "e231069"],
+    [5, "e617879"],
+    [5, "e754131"],
+    [5, "e265017"],
+    [5, "e147880"],
+    [5, "e066425"],
+    [5, "e871721"],
+    [5, "e619659"],
+    [5, "e093919"],
+    [5, "e388571"],
+    [5, "e908659"],
+    [118, "e157565"],
+    [118, "e181989"],
+    [118, "e651262"],
+    [118, "e301498"],
+    [118, "e311953"],
+    [118, "e813711"],
+    [118, "e231069"],
+    [118, "e466255"],
+    [118, "e573759"],
+    [118, "e514115"],
+    [118, "e534289"],
+    [118, "e205958"],
+    [118, "e129140"],
+    [118, "e478207"],
+    [118, "e462813"],
+    [118, "e660534"],
+    [118, "e775991"],
+    [118, "e219001"],
+    [118, "e619659"],
+    [118, "e989767"],
+    [118, "e974755"],
+    [118, "e172931"],
+    [118, "e193681"],
+    [118, "e646056"],
+    [118, "e368857"],
+    [152, "e927439"],
+    [152, "e974755"],
+    [152, "e311953"],
+    [152, "e800299"],
+    [152, "e178290"],
+    [152, "e574277"],
+    [152, "e842147"],
+    [152, "e660534"],
+    [152, "e219001"],
+    [152, "e617923"],
+    [152, "e989767"],
+    [152, "e415119"],
+    [152, "e466255"],
+    [152, "e179067"],
+    [163, "e311953"],
+    [163, "e466255"],
+    [163, "e178290"],
+    [163, "e161374"],
+    [163, "e179067"],
+    [163, "e066425"],
+    [163, "e660534"],
+    [163, "e219001"],
+    [163, "e948248"],
+    [163, "e927439"],
+    [163, "e989767"],
+    [163, "e974755"],
+    [163, "e093919"],
+    [163, "e415119"],
+    [163, "e132639"],
+    [127, "e157565"],
+    [127, "e181989"],
+    [127, "e651262"],
+    [127, "e813711"],
+    [127, "e311953"],
+    [127, "e231069"],
+    [127, "e466255"],
+    [127, "e185291"],
+    [127, "e699404"],
+    [127, "e514115"],
+    [127, "e534289"],
+    [127, "e205958"],
+    [127, "e462813"],
+    [127, "e478207"],
+    [127, "e775991"],
+    [127, "e219001"],
+    [127, "e948248"],
+    [127, "e619659"],
+    [127, "e989767"],
+    [127, "e974755"],
+    [127, "e172931"],
+    [127, "e193681"],
+    [127, "e646056"],
+    [133, "e311953"],
+    [133, "e574277"],
+    [133, "e842147"],
+    [133, "e617923"],
+    [133, "e838455"],
+    [120, "e275768"],
+    [120, "e181989"],
+    [120, "e301498"],
+    [120, "e311953"],
+    [120, "e466255"],
+    [120, "e161374"],
+    [120, "e248802"],
+    [120, "e179067"],
+    [120, "e534289"],
+    [120, "e205958"],
+    [120, "e842147"],
+    [120, "e478207"],
+    [120, "e462813"],
+    [120, "e660534"],
+    [120, "e219001"],
+    [120, "e619659"],
+    [120, "e617923"],
+    [120, "e989767"],
+    [120, "e415119"],
+    [120, "e430142"],
+    [120, "e132639"],
+    [120, "e838455"],
+    [125, "e157565"],
+    [125, "e275768"],
+    [125, "e181989"],
+    [125, "e311953"],
+    [125, "e248802"],
+    [125, "e179067"],
+    [125, "e699404"],
+    [125, "e534289"],
+    [125, "e462813"],
+    [125, "e219001"],
+    [125, "e619659"],
+    [125, "e172931"],
+    [125, "e430142"],
+    [125, "e838455"],
+    [130, "e301498"],
+    [130, "e800299"],
+    [130, "e574277"],
+    [130, "e514115"],
+    [130, "e205958"],
+    [130, "e121744"],
+    [130, "e462813"],
+    [130, "e478207"],
+    [130, "e219001"],
+    [130, "e948248"],
+    [130, "e093919"],
+    [130, "e368857"],
+    [165, "e948248"],
+    [165, "e989767"],
+    [165, "e415119"],
+    [151, "e248802"],
+    [151, "e066425"],
+    [151, "e974755"],
+    [151, "e516773"],
+    [110, "e181989"],
+    [110, "e466255"],
+    [110, "e248802"],
+    [110, "e478207"],
+    [110, "e462813"],
+    [110, "e660534"],
+    [110, "e219001"],
+    [110, "e989767"],
+    [94, "e384215"],
+    [94, "e275768"],
+    [94, "e181989"],
+    [94, "e466255"],
+    [93, "e651262"],
+    [93, "e813711"],
+    [93, "e231069"],
+    [93, "e617879"],
+    [93, "e265017"],
+    [93, "e041313"],
+    [93, "e573759"],
+    [93, "e038724"],
+    [93, "e066425"],
+    [93, "e129140"],
+    [93, "e775991"],
+    [93, "e871721"],
+    [93, "e619659"],
+    [93, "e974755"],
+    [93, "e193681"],
+    [93, "e388571"],
+    [58, "e038475"],
+    [58, "e205958"],
+    [58, "e462813"],
+    [58, "e619659"],
+    [58, "e172931"],
+    [58, "e388571"],
+    [58, "e368857"],
+    [58, "e908659"],
+    [58, "e813711"],
+    [58, "e754131"],
+    [58, "e121744"],
+    [58, "e430142"],
+    [58, "e157565"],
+    [58, "e275768"],
+    [58, "e699404"],
+    [58, "e514115"],
+    [58, "e952491"],
+    [58, "e871721"],
+    [58, "e071550"],
+    [58, "e231069"],
+    [58, "e617879"],
+    [58, "e838455"],
+    [69, "e038475"],
+    [69, "e181989"],
+    [69, "e813711"],
+    [69, "e617879"],
+    [69, "e574277"],
+    [69, "e462813"],
+    [69, "e478207"],
+    [69, "e660534"],
+    [69, "e219001"],
+    [69, "e619659"],
+    [69, "e974755"],
+    [70, "e301498"],
+    [70, "e775991"],
+    [107, "e311953"],
+    [107, "e800299"],
+    [107, "e574277"],
+    [107, "e842147"],
+    [107, "e219001"],
+    [107, "e415119"],
+    [107, "e838455"],
+    [107, "e368857"],
+    [63, "e813711"],
+    [63, "e231069"],
+    [63, "e617879"],
+    [63, "e248802"],
+    [63, "e573759"],
+    [63, "e121744"],
+    [63, "e066425"],
+    [63, "e775991"],
+    [63, "e871721"],
+    [63, "e619659"],
+    [63, "e093919"],
+    [63, "e388571"],
+    [205, "e651262"],
+    [205, "e301498"],
+    [205, "e248802"],
+    [205, "e121744"],
+    [205, "e974755"],
+    [205, "e093919"],
+    [205, "e100184"],
+    [182, "e466255"],
+    [182, "e161374"],
+    [182, "e660534"],
+    [182, "e219001"],
+    [182, "e948248"],
+    [182, "e989767"],
+    [182, "e415119"],
+    [185, "e311953"],
+    [185, "e178290"],
+    [185, "e574277"],
+    [185, "e219001"],
+    [185, "e948248"],
+    [185, "e927439"],
+    [185, "e617923"],
+    [185, "e989767"],
+    [185, "e415119"],
+    [180, "e231069"],
+    [180, "e248802"],
+    [180, "e384215"],
+    [180, "e066425"],
+    [180, "e775991"],
+    [180, "e974755"],
+    [194, "e466255"],
+    [194, "e178290"],
+    [194, "e660534"],
+    [194, "e219001"],
+    [194, "e948248"],
+    [194, "e989767"],
+    [194, "e974755"],
+    [194, "e093919"],
+    [194, "e646056"],
+    [122, "e275768"],
+    [122, "e181989"],
+    [122, "e813711"],
+    [122, "e466255"],
+    [122, "e248802"],
+    [122, "e185291"],
+    [122, "e699404"],
+    [122, "e534289"],
+    [122, "e129140"],
+    [122, "e478207"],
+    [122, "e462813"],
+    [122, "e219001"],
+    [122, "e619659"],
+    [122, "e927439"],
+    [122, "e989767"],
+    [122, "e430142"],
+    [122, "e838455"],
+    [114, "e181989"],
+    [114, "e699404"],
+    [114, "e205958"],
+    [114, "e842147"],
+    [114, "e478207"],
+    [114, "e660534"],
+    [114, "e368857"],
+    [116, "e157565"],
+    [116, "e275768"],
+    [116, "e813711"],
+    [116, "e231069"],
+    [116, "e574277"],
+    [116, "e185291"],
+    [116, "e384215"],
+    [116, "e041313"],
+    [116, "e699404"],
+    [116, "e514115"],
+    [116, "e534289"],
+    [116, "e121744"],
+    [116, "e948248"],
+    [116, "e619659"],
+    [116, "e172931"],
+    [160, "e231069"],
+    [160, "e248802"],
+    [160, "e384215"],
+    [160, "e041313"],
+    [160, "e093919"],
+    [157, "e157565"],
+    [157, "e466255"],
+    [157, "e574277"],
+    [157, "e185291"],
+    [157, "e948248"],
+    [157, "e132639"],
+    [157, "e838455"],
+    [145, "e800299"],
+    [145, "e178290"],
+    [145, "e574277"],
+    [145, "e179067"],
+    [145, "e842147"],
+    [145, "e927439"],
+    [145, "e617923"],
+    [117, "e574277"],
+    [117, "e179067"],
+    [117, "e534289"],
+    [117, "e660534"],
+    [117, "e219001"],
+    [117, "e617923"],
+    [117, "e989767"],
+    [121, "e178290"],
+    [121, "e842147"],
+    [121, "e617923"],
+    [121, "e974755"],
+    [121, "e838455"],
+    [126, "e248802"],
+    [126, "e534289"],
+    [126, "e974755"],
+    [126, "e093919"],
+    [126, "e516773"],
+    [126, "e646056"],
+    [155, "e178290"],
+    [155, "e660534"],
+    [155, "e927439"],
+    [155, "e989767"],
+    [155, "e415119"],
+    [155, "e132639"],
+    [119, "e516773"],
+    [196, "e248802"],
+    [196, "e534289"],
+    [196, "e093919"],
+    [196, "e100184"],
+    [200, "e311953"],
+    [200, "e178290"],
+    [200, "e161374"],
+    [200, "e179067"],
+    [200, "e948248"],
+    [200, "e989767"],
+    [200, "e415119"],
+    [200, "e132639"],
+    [203, "e466255"],
+    [203, "e178290"],
+    [203, "e574277"],
+    [203, "e179067"],
+    [203, "e219001"],
+    [203, "e617923"],
+    [203, "e989767"],
+    [213, "e974755"],
+    [213, "e516773"],
+    [210, "e311953"],
+    [210, "e161374"],
+    [210, "e534289"],
+    [210, "e989767"],
+    [210, "e974755"],
+    [210, "e516773"],
+    [210, "e646056"],
+    [210, "e132639"],
+    [170, "e219001"],
+    [170, "e248802"],
+    [170, "e948248"],
+    [170, "e989767"],
+    [170, "e974755"],
+    [170, "e178290"],
+    [170, "e574277"],
+    [179, "e574277"],
+    [195, "e311953"],
+    [195, "e161374"],
+    [195, "e179067"],
+    [195, "e219001"],
+    [195, "e927439"],
+    [195, "e989767"],
+    [195, "e415119"],
+    [187, "e646056"],
+    [191, "e617923"],
+    [209, "e516773"],
+    [169, "e248802"],
+    [169, "e384215"],
+    [169, "e066425"],
+    [169, "e093919"],
+    [183, "e534289"],
+    [173, "e248802"],
+    [173, "e974755"],
+    [173, "e516773"],
+    [173, "e646056"],
+    [218, "e974755"],
+    [218, "e516773"],
+    [219, "e248802"],
+    [219, "e041313"],
+    [219, "e066425"],
+    [219, "e093919"],
+    [219, "e516773"],
+    [217, "e534289"]
+  ]
+}/*</KG>*/;
+const MG = /*<MG>*/{
+  "schema": 1,
+  "updated": "2026-12-06",
+  "note": "人工编排的里程碑节点。年份以正式发表为准，与 OpenAlex 元数据可能相差 1 年；ref.ext 指向 data/kg.json 的 ext[].id，ref.paper 指向 papers[].i。",
+  "tracks": [
+    {"id": "frame", "name": "通用双目", "short": "双目", "color": "#0b63c5"},
+    {"id": "event", "name": "事件相机立体", "short": "事件", "color": "#475569"},
+    {"id": "temporal", "name": "时序 / 视频立体", "short": "时序", "color": "#dc2626"},
+    {"id": "sensor", "name": "传感器 / 硬件", "short": "传感器", "color": "#7c3aed"},
+    {"id": "data", "name": "数据集 / 基准", "short": "数据", "color": "#059669"}
+  ],
+  "eras": [
+    {"id": "e1", "from": 1976, "to": 2003, "name": "奠基：协同优化与评测范式", "sum": "从协同计算到图割、置信传播，加上 Middlebury 统一评测，立体匹配的问题定义与评价方式在此定型。"},
+    {"id": "e2", "from": 2004, "to": 2014, "name": "经典优化与事件传感器", "sum": "SGM 让全局优化可工程化；DVS / DAVIS 把事件相机带进实验室；事件双目匹配与 KITTI 基准同时出现。"},
+    {"id": "e3", "from": 2015, "to": 2017, "name": "深度学习起步", "sum": "CNN 取代手工匹配代价，可微代价体出现；事件侧 EMVS 把事件几何推进到三维重建。"},
+    {"id": "e4", "from": 2018, "to": 2020, "name": "深度代价体与事件立体成熟", "sum": "PSMNet / GA-Net 确立深度立体的工程基线；事件立体进入实时与半稠密；RAFT 带来迭代细化范式。"},
+    {"id": "e5", "from": 2021, "to": 2023, "name": "时序化、事件数据集与鲁棒性", "sum": "事件双目有了 DSEC 与系统综述；RAFT-Stereo / IGEV 刷新精度；DTC / EIS 解决实时与互补；时序立体成型。"},
+    {"id": "e6", "from": 2024, "to": 2026, "name": "基础模型、零样本与神经场", "sum": "基础模型与零样本迁移成为主线；视频一致性被显式建模；事件–帧非对称与提示学习出现。"}
+  ],
+  "nodes": [
+    {"id": "m1976-marr-poggio", "year": 1976, "track": "frame", "kind": "algorithm", "title": "Cooperative Computation of Stereo Disparity", "zh": "协同计算视差", "venue": "Science", "why": "把立体匹配写成带平滑约束的全局能量最小化，用协同（cooperative）迭代求解，确立「优化 + 正则」的建模范式。", "ref": {"ext": "e617923"}},
+    {"id": "m2001-graphcuts", "year": 2001, "track": "frame", "kind": "algorithm", "title": "Fast approximate energy minimization via graph cuts", "zh": "图割近似能量最小化", "venue": "PAMI", "why": "α-expansion 让网格 MRF 可解且近似最优，此后十年图割成为全局立体匹配的默认求解器。", "ref": {"ext": "e516773"}},
+    {"id": "m2002-middlebury", "year": 2002, "track": "data", "kind": "benchmark", "title": "A Taxonomy and Evaluation of Dense Two-Frame Stereo Correspondence Algorithms", "zh": "Middlebury 分类与评测", "venue": "IJCV", "why": "把稠密双帧立体拆成代价计算 / 聚合 / 优化 / 细化四步，并给出公开榜单，成为社区共同语言。", "ref": {"ext": "e974755"}},
+    {"id": "m2003-bp", "year": 2003, "track": "frame", "kind": "algorithm", "title": "Stereo matching using belief propagation", "zh": "置信传播立体匹配", "venue": "PAMI", "why": "把 BP 高效用于网格 MRF，与图割并列成为经典全局优化路线，影响后续所有消息传递类方法。", "ref": {"ext": "e646056"}},
+    {"id": "m2008-sgm", "year": 2008, "track": "frame", "kind": "algorithm", "title": "Stereo Processing by Semiglobal Matching and Mutual Information", "zh": "半全局匹配 SGM", "venue": "PAMI", "why": "用多方向一维动态规划近似二维全局优化，配互信息代价，在精度与速度间取得平衡，至今是工业与嵌入式的默认基线。", "ref": {"ext": "e248802"}},
+    {"id": "m2008-dvs", "year": 2008, "track": "sensor", "kind": "sensor", "title": "A 128×128 120 dB 15 µs Latency Asynchronous Temporal Contrast Vision Sensor", "zh": "DVS 事件相机", "venue": "IEEE JSSC", "why": "首个高集成度异步事件传感器：120 dB 动态范围、微秒级延迟、微瓦级功耗，是事件双目立体的硬件前提。", "ref": {"ext": "e574277"}},
+    {"id": "m2011-event-binocular", "year": 2011, "track": "event", "kind": "algorithm", "title": "Asynchronous Event-Based Binocular Stereo Matching", "zh": "异步事件双目匹配", "venue": "IEEE TNN", "why": "在事件域直接做双目匹配与视差估计，证明事件流可用于立体，是事件立体的早期范式。", "ref": {"ext": "e989767"}},
+    {"id": "m2012-kitti", "year": 2012, "track": "data", "kind": "benchmark", "title": "Are we ready for autonomous driving? The KITTI vision benchmark suite", "zh": "KITTI 立体基准", "venue": "CVPR", "why": "车载双目 + LiDAR 真值，把评测从实验室搬到真实道路；KITTI 2012 / 2015 随后成为深度立体的标准榜单。", "ref": {"ext": "e066425"}},
+    {"id": "m2013-async-stereo", "year": 2013, "track": "event", "kind": "algorithm", "title": "Asynchronous Stereo Vision for Event-Driven Dynamic Stereo Sensor Using an Adaptive Cooperative Approach", "zh": "异步协同事件立体", "venue": "ICCV Workshops", "why": "用自适应协同策略处理异步事件双目，是神经形态立体在 2010 年代的代表性系统工作。", "ref": {"ext": "e311953"}},
+    {"id": "m2014-davis", "year": 2014, "track": "sensor", "kind": "sensor", "title": "A 240 × 180 130 dB 3 µs Latency Global Shutter Spatiotemporal Vision Sensor", "zh": "DAVIS 混合传感器", "venue": "IEEE JSSC", "why": "同像素同时输出事件与灰度帧，让「事件辅助帧立体」与 event–frame 融合成为可实验的路线。", "ref": {"ext": "e948248"}},
+    {"id": "m2015-mccnn", "year": 2015, "track": "frame", "kind": "algorithm", "title": "Computing the stereo matching cost with a convolutional neural network", "zh": "CNN 学习匹配代价", "venue": "CVPR", "why": "首次用 CNN 替代手工匹配代价（SGM、绝对差），标志深度学习正式进入立体匹配。", "ref": {"ext": "e041313"}},
+    {"id": "m2015-flownet", "year": 2015, "track": "temporal", "kind": "algorithm", "title": "FlowNet: Learning Optical Flow with Convolutional Networks", "zh": "FlowNet 端到端光流", "venue": "ICCV", "why": "端到端回归稠密位移，验证相关层与全卷积结构；光流与立体同属稠密匹配，其网络设计被后续立体工作直接借用。", "ref": {"ext": "e651262"}},
+    {"id": "m2016-sceneflow", "year": 2016, "track": "data", "kind": "dataset", "title": "A Large Dataset to Train Convolutional Networks for Disparity, Optical Flow, and Scene Flow Estimation", "zh": "SceneFlow / DispNet", "venue": "CVPR", "why": "合成大规模双目 + 光流 + 场景流数据并给出 DispNet 端到端回归，解决深度立体的训练数据瓶颈。", "ref": {"paper": 205}},
+    {"id": "m2016-efficient-dl", "year": 2016, "track": "frame", "kind": "algorithm", "title": "Efficient Deep Learning for Stereo Matching", "zh": "高效端到端立体网络", "venue": "CVPR", "why": "相关层 + 内积 + 少参数直接回归视差，证明无需 3D 卷积也能学习立体，是 GC-Net 之前的重要过渡。", "ref": {"ext": "e384215"}},
+    {"id": "m2017-gcnet", "year": 2017, "track": "frame", "kind": "algorithm", "title": "End-to-End Learning of Geometry and Context for Deep Stereo Regression", "zh": "GC-Net 可微代价体", "venue": "CVPR", "why": "构建 3D 代价体并用 soft-argmin 可微回归视差，确立「代价体 + 3D 卷积 + 回归」的深度立体范式。", "ref": {"ext": "e231069"}},
+    {"id": "m2017-emvs", "year": 2017, "track": "event", "kind": "algorithm", "title": "EMVS: Event-Based Multi-View Stereo—3D Reconstruction with an Event Camera in Real-Time", "zh": "事件多视图立体 EMVS", "venue": "RA-L", "why": "把事件沿视线反投影到体素栅格再融合，实现事件相机实时稠密三维重建，是事件几何的里程碑。", "ref": {"ext": "e800299"}},
+    {"id": "m2018-psmnet", "year": 2018, "track": "frame", "kind": "algorithm", "title": "Pyramid Stereo Matching Network", "zh": "PSMNet 金字塔代价体", "venue": "CVPR", "why": "空间金字塔池化 + 堆叠沙漏 3D CNN，在 KITTI 上大幅领先，长期作为深度立体基线。", "ref": {"ext": "e619659"}},
+    {"id": "m2018-realtime-event-stereo", "year": 2018, "track": "event", "kind": "algorithm", "title": "Realtime Time Synchronized Event-Based Stereo", "zh": "实时同步事件双目", "venue": "ECCV", "why": "把 EMVS 思路实时化，用时间同步的事件对做稠密深度，事件立体开始走向在线系统。", "ref": {"ext": "e181989"}},
+    {"id": "m2018-semi-dense-event", "year": 2018, "track": "event", "kind": "algorithm", "title": "Semi-dense 3D Reconstruction with a Stereo Event Camera", "zh": "双目事件半稠密重建", "venue": "ECCV", "why": "用双目事件相机做半稠密深度与重建，把事件立体从稀疏特征推进到准稠密几何。", "ref": {"ext": "e478207"}},
+    {"id": "m2019-ganet", "year": 2019, "track": "frame", "kind": "algorithm", "title": "GA-Net: Guided Aggregation Net for End-To-End Stereo Matching", "zh": "GA-Net 引导聚合", "venue": "CVPR", "why": "用半全局与局部引导聚合替代部分 3D 卷积，在精度与显存 / 速度间取得更好平衡，影响后续实时立体设计。", "ref": {"ext": "e813711"}},
+    {"id": "m2019-event-embedding", "year": 2019, "track": "event", "kind": "algorithm", "title": "Learning an Event Sequence Embedding for Dense Event-Based Deep Stereo", "zh": "事件序列嵌入稠密立体", "venue": "ICCV", "why": "把事件序列嵌入为可学习表示并端到端回归稠密视差，开启事件立体的深度学习路线。", "ref": {"ext": "e462813"}},
+    {"id": "m2020-raft", "year": 2020, "track": "temporal", "kind": "algorithm", "title": "RAFT: Recurrent All-Pairs Field Transforms for Optical Flow", "zh": "RAFT 全对相关迭代", "venue": "ECCV", "why": "全对相关体 + 循环迭代细化取代一次前向回归，成为光流新范式，并直接启发 RAFT-Stereo。", "ref": {"ext": "e908659"}},
+    {"id": "m2020-aanet", "year": 2020, "track": "frame", "kind": "algorithm", "title": "AANet: Adaptive Aggregation Network for Efficient Stereo Matching", "zh": "AANet 自适应聚合", "venue": "CVPR", "why": "尺度内相关 + 可变形与稀疏点聚合，去掉 3D 卷积仍保持精度，推动实时立体落地。", "ref": {"ext": "e514115"}},
+    {"id": "m2020-event-survey", "year": 2020, "track": "event", "kind": "survey", "title": "Event-Based Vision: A Survey", "zh": "事件视觉综述", "venue": "PAMI", "why": "系统梳理事件相机的成像模型、算法族与数据集，成为事件视觉（含事件立体）的标准参考。", "ref": {"ext": "e838455"}},
+    {"id": "m2021-dsec", "year": 2021, "track": "data", "kind": "dataset", "title": "DSEC: A Stereo Event Camera Dataset for Driving Scenarios", "zh": "DSEC 车载事件双目数据集", "venue": "RA-L", "why": "真实驾驶场景的双目事件 + 帧 + LiDAR 真值，提供高分辨率评测，成为事件立体最常用基准。", "ref": {"ext": "e205958"}},
+    {"id": "m2021-raft-stereo", "year": 2021, "track": "frame", "kind": "algorithm", "title": "RAFT-Stereo: Multilevel Recurrent Field Transforms for Stereo Matching", "zh": "RAFT-Stereo 迭代立体", "venue": "3DV", "why": "把 RAFT 的多级循环细化带入立体，在多个基准领先，成为 2020 年代强基线。", "ref": {"ext": "e265017"}},
+    {"id": "m2021-eis", "year": 2021, "track": "event", "kind": "algorithm", "title": "Event-Intensity Stereo: Estimating Depth by the Best of Both Worlds", "zh": "事件–强度双目 EIS", "venue": "ICCV", "why": "让事件与灰度帧各取所长做深度，是 event–frame 融合路线的代表工作。", "ref": {"paper": 127}},
+    {"id": "m2022-dtc", "year": 2022, "track": "event", "kind": "algorithm", "title": "Discrete time convolution for fast event-based stereo", "zh": "离散时间卷积事件立体", "venue": "CVPR", "why": "用离散时间卷积替代稠密相关体，在保持精度的同时显著提速，解决事件立体的实时性瓶颈。", "ref": {"paper": 104}},
+    {"id": "m2022-crestereo", "year": 2022, "track": "frame", "kind": "algorithm", "title": "Practical Stereo Matching via Cascaded Recurrent Network with Adaptive Correlation", "zh": "CREStereo 级联循环鲁棒立体", "venue": "CVPR", "why": "级联循环网络 + 自适应相关，面向真实场景的鲁棒与域泛化，MIDDLEBURY / ETH3D / KITTI 同时领先。", "ref": {"ext": "e871721"}},
+    {"id": "m2023-igev", "year": 2023, "track": "frame", "kind": "algorithm", "title": "Iterative Geometry Encoding Volume for Stereo Matching", "zh": "IGEV 迭代几何编码体", "venue": "CVPR", "why": "几何编码体 + 迭代更新，取代 3D CNN 代价体，在多个基准刷新精度并成为常用基线。", "ref": {"ext": "e071550"}},
+    {"id": "m2023-temporalstereo", "year": 2023, "track": "temporal", "kind": "algorithm", "title": "TemporalStereo: Efficient Spatial-Temporal Stereo Matching Network", "zh": "TemporalStereo 时空立体", "venue": "IROS", "why": "把视频时序信息引入立体匹配，在效率与一致性上优于逐帧方法，推动时序立体成为独立方向。", "ref": {"paper": 95}},
+    {"id": "m2024-msv", "year": 2024, "track": "temporal", "kind": "algorithm", "title": "Match-Stereo-Videos: Bidirectional Alignment for Consistent Dynamic Stereo Matching", "zh": "动态视频立体双向对齐", "venue": "ECCV", "why": "双向对齐 + 时序一致性约束，针对动态场景的视频立体，是时序立体在动态场景的代表作。", "ref": {"paper": 74}},
+    {"id": "m2024-selective-stereo", "year": 2024, "track": "frame", "kind": "algorithm", "title": "Selective-Stereo: Adaptive Frequency Information Selection for Stereo Matching", "zh": "Selective-Stereo 频域选择", "venue": "CVPR", "why": "在频域自适应选择信息，兼顾精度与跨域鲁棒性，是鲁棒立体的代表工作。", "ref": {"ext": "e754131"}},
+    {"id": "m2025-foundationstereo", "year": 2025, "track": "frame", "kind": "algorithm", "title": "FoundationStereo: Zero-Shot Stereo Matching", "zh": "FoundationStereo 零样本立体", "venue": "CVPR", "why": "大规模合成数据预训练 + 强泛化架构，把「基础模型 + 零样本」路线带入立体匹配。", "ref": {"ext": "e147880"}},
+    {"id": "m2025-stereo-any-video", "year": 2025, "track": "temporal", "kind": "algorithm", "title": "Stereo Any Video: Temporally Consistent Stereo Matching", "zh": "Stereo Any Video 时序一致", "venue": "ICCV", "why": "面向任意视频的时序一致立体，把零样本泛化与视频一致性结合，代表 2025 年的时序立体方向。", "ref": {"paper": 56}},
+    {"id": "m2025-event-stereo-survey", "year": 2025, "track": "event", "kind": "survey", "title": "Event-Based Stereo Depth Estimation: A Survey", "zh": "事件双目深度综述", "venue": "PAMI", "why": "首篇系统梳理事件双目深度的工作，给出分类、数据集与评测口径，标志该子方向形成独立文献体系。", "ref": {"paper": 45}},
+    {"id": "m2026-event-frame-prompt", "year": 2026, "track": "event", "kind": "algorithm", "title": "Bidirectional Cross-Modal Prompting for Event-Frame Asymmetric Stereo", "zh": "事件–帧非对称提示立体", "venue": "arXiv", "why": "用双向跨模态提示处理事件–帧非对称双目，代表 2026 年事件与帧融合、提示学习结合的新方向。", "ref": {"paper": 3}}
+  ]
+}/*</MG>*/;
+
+const FC = {
+  "spiking/neuromorphic hardware":"#7c3aed",
+  "event–frame fusion":"#0284c7",
+  "self/semi-supervised":"#059669",
+  "zero-shot / generalization":"#14b8a6",
+  "cost volume / 3D CNN":"#d97706",
+  "recurrent/temporal fusion":"#dc2626",
+  "real-time / efficient":"#db2777",
+  "event-only":"#475569",
+  "untagged":"#c3ccd8"
+};
+const FCN = {
+  "spiking/neuromorphic hardware":"脉冲/神经形态",
+  "event–frame fusion":"事件–帧融合",
+  "self/semi-supervised":"自/半监督",
+  "zero-shot / generalization":"零样本",
+  "cost volume / 3D CNN":"代价体/3D CNN",
+  "recurrent/temporal fusion":"时序/循环融合",
+  "real-time / efficient":"实时/高效",
+  "event-only":"事件专用",
+  "untagged":"未标注"
+};
+const MTRACK = {};
+(MG.tracks||[]).forEach(t => MTRACK[t.id] = t);
+const KINDN = {"algorithm":"算法","sensor":"传感器","dataset":"数据集",
+               "benchmark":"基准/评测","survey":"综述","system":"系统"};
+const extById = {};
+KG.ext.forEach(e => extById[e.id] = e);
+const mileById = {};
+(MG.nodes||[]).forEach(m => mileById[m.id] = m);
+let msel = null;
+
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("stage");
+const el = (n,a) => { const e = document.createElementNS(NS,n);
+  for (const k in (a||{})) e.setAttribute(k,a[k]); return e; };
+const esc = s => String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const X0 = 176, X1 = 1232, YMIN = 2016, YMAX = 2026;
+const xOf = y => X0 + (y - YMIN) * (X1 - X0) / (YMAX - YMIN);
+const EV = {top:58, bot:470}, TP = {top:530, bot:754};
+const BOT = 754;
+
+let view = "cite", sel = null;
+const state = {event:true, temp:true, ft:false, y0:YMIN, y1:YMAX};
+const paperByIdx = {};
+KG.papers.forEach(p => paperByIdx[p.i] = p);
+const citersOf = {}, citedByOf = {};
+KG.cites.forEach(([s,t]) => {
+  (citedByOf[t] = citedByOf[t]||[]).push(s);
+  (citersOf[s] = citersOf[s]||[]).push(t);
+});
+const visible = p => (p.s!=="event" || state.event) && (p.s!=="temporal" || state.temp)
+  && (!state.ft || p.ft) && p.y>=state.y0 && p.y<=state.y1;
+const rOf = p => 3.4 + Math.sqrt(Math.max(p.c,0)) * 2.3;
+
+function tip(html, ev){
+  const t = document.getElementById("tip");
+  t.innerHTML = html; t.style.opacity = 1;
+  const p = 14, w = t.offsetWidth, h = t.offsetHeight;
+  let x = ev.clientX + p, y = ev.clientY + p;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - p;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - p;
+  t.style.left = x+"px"; t.style.top = y+"px";
+}
+const untip = () => document.getElementById("tip").style.opacity = 0;
+const clear = () => { while (svg.firstChild) svg.removeChild(svg.firstChild); };
+
+function drawFrame(){
+  const eras = [[2016,2019,"早期：几何与脉冲电路"],[2020,2022,"中期：深度学习介入"],
+                [2023,2026,"近期：融合与泛化"]];
+  eras.forEach(([a,b,name],i)=>{
+    if (i%2) svg.appendChild(el("rect",{x:xOf(a)-52,y:50,width:xOf(b)-xOf(a)+104,
+      height:BOT-42,fill:"#f2f6fb"}));
+    const t = el("text",{x:xOf(a)-44,y:40,class:"era"}); t.textContent = name;
+    svg.appendChild(t);
+    if (a > YMIN) svg.appendChild(el("line",{x1:xOf(a)-56,y1:50,x2:xOf(a)-56,y2:BOT,class:"erap"}));
+  });
+  for (let y = YMIN; y <= YMAX; y++){
+    const x = xOf(y);
+    const g = el("g",{class:"axis"});
+    const t = el("text",{x:x,y:18,"text-anchor":"middle"}); t.textContent = y;
+    g.appendChild(t); svg.appendChild(g);
+    svg.appendChild(el("line",{x1:x,y1:EV.top,x2:x,y2:BOT,class:"grid"}));
+  }
+  [["event",EV,"事件相机立体  (67 篇)"],["temporal",TP,"时序立体匹配  (37 篇)"]].forEach(([k,b,nm])=>{
+    svg.appendChild(el("rect",{x:44,y:b.top,width:1192,height:b.bot-b.top,
+      rx:9,class:"band",stroke:"#e9eef5"}));
+    const t = el("text",{x:58,y:b.top+18,class:"blabel"}); t.textContent = nm;
+    svg.appendChild(t);
+  });
+}
+
+function drawCite(){
+  drawFrame();
+  const cnt = {};
+  KG.papers.forEach(p => { const k = p.s+"-"+p.y; cnt[k] = (cnt[k]||0)+1; });
+  const maxE = Math.max(...Object.keys(cnt).filter(k=>k[0]==="e").map(k=>cnt[k]),1);
+  const maxT = Math.max(...Object.keys(cnt).filter(k=>k[0]==="t").map(k=>cnt[k]),1);
+
+  const pos = {};
+  [["event",EV,maxE],["temporal",TP,maxT]].forEach(([s,b,mx])=>{
+    const top = b.top + 26;
+    const step = (b.bot-top)/Math.max(mx,1), groups = {};
+    KG.papers.filter(p=>p.s===s && visible(p)).forEach(p=>{ (groups[p.y]=groups[p.y]||[]).push(p); });
+    Object.keys(groups).forEach(yy=>{
+      const arr = groups[yy].sort((a,b)=> b.c-a.c || a.i-b.i);
+      const off = (mx - arr.length)/2;
+      arr.forEach((p,k)=>{ pos[p.i] = [xOf(+yy), top + step*(off+k+0.5)]; });
+    });
+  });
+
+  const eg = el("g"), edgeEls = [];
+  KG.cites.forEach(([s,t])=>{
+    const a = pos[s], b = pos[t];
+    if (!a || !b) return;
+    const dx = b[0]-a[0], my = (a[1]+b[1])/2 - Math.abs(dx)*0.10 - 10;
+    const bb = paperByIdx[t] && paperByIdx[t].c >= 8;
+    const p = el("path",{class:bb?"edge bbone":"edge",
+      d:`M${a[0]},${a[1]} Q${(a[0]+b[0])/2},${my} ${b[0]},${b[1]}`});
+    p.dataset.s = s; p.dataset.t = t;
+    eg.appendChild(p); edgeEls.push(p);
+  });
+  svg.appendChild(eg);
+
+  const ng = el("g");
+  KG.papers.filter(visible).forEach(p=>{
+    const q = pos[p.i]; if (!q) return;
+    const [x,y] = q, g = el("g",{class:"node"}); g.dataset.idx = p.i;
+    const r = rOf(p), c = FC[p.l] || FC.untagged;
+    if (p.s === "event"){
+      g.appendChild(el("circle",{cx:x,cy:y,r:r,fill:c,stroke:"#fff","stroke-width":1.3}));
+    } else {
+      const s = r*1.6;
+      g.appendChild(el("rect",{x:x-s/2,y:y-s/2,width:s,height:s,rx:1.6,fill:c,
+        stroke:"#fff","stroke-width":1.3}));
+    }
+    if (p.c >= 11 || sel === p.i){
+      const t = el("text",{x:x+r+4,y:y+3});
+      t.textContent = p.t.length > 26 ? p.t.slice(0,25)+"…" : p.t;
+      g.appendChild(t);
+    }
+    bindNode(g,p,x,y); ng.appendChild(g);
+  });
+  svg.appendChild(ng);
+  svg.__edges = edgeEls;
+}
+
+function drawRows(kind){
+  const rows = kind === "family"
+    ? KG.families.map(f=>({key:f.id,name:FCN[f.id]||f.id,n:f.c}))
+        .concat([{key:"untagged",name:"未标注",n:KG.papers.filter(p=>p.l==="untagged").length}])
+    : KG.datasets.map(d=>({key:d.id,name:d.t,n:d.c}));
+  rows.sort((a,b)=> b.n-a.n);
+
+  const top = 56, bot = BOT, rh = (bot-top)/rows.length;
+  rows.forEach((r,i)=>{
+    const y = top + i*rh;
+    svg.appendChild(el("rect",{x:44,y:y,width:1192,height:rh,fill:i%2?"#f7f9fc":"#fff"}));
+    const t = el("text",{x:56,y:y+rh/2+4,class:"barlab"});
+    t.textContent = r.name + "  (" + r.n + ")"; svg.appendChild(t);
+    svg.appendChild(el("line",{x1:44,y1:y,x2:1236,y2:y,class:"grid"}));
+  });
+  for (let y = YMIN; y <= YMAX; y++){
+    svg.appendChild(el("line",{x1:xOf(y),y1:58,x2:xOf(y),y2:bot,class:"grid"}));
+    const t = el("text",{x:xOf(y),y:18,"text-anchor":"middle",class:"axis"});
+    t.textContent = y; svg.appendChild(t);
+  }
+
+  const ng = el("g");
+  if (kind === "family"){
+    const groups = {};
+    KG.papers.filter(visible).forEach(p=>{
+      const ri = rows.findIndex(r=>r.key===(p.l||"untagged"));
+      if (ri<0) return;
+      (groups[ri+"-"+p.y] = groups[ri+"-"+p.y]||[]).push(p);
+    });
+    Object.keys(groups).forEach(k=>{
+      const [ri] = k.split("-").map(Number);
+      const arr = groups[k].sort((a,b)=>b.c-a.c||a.i-b.i), n = arr.length;
+      const span = Math.min(rh*0.8, Math.max(9, n*8));
+      arr.forEach((p,j)=>{
+        const y = top + ri*rh + rh/2 + (n===1?0:(-span/2 + span*j/(n-1)));
+        const g = el("g",{class:"node"});
+        g.appendChild(el("circle",{cx:xOf(p.y),cy:y,r:rOf(p)*0.8,fill:FC[p.l]||FC.untagged,
+          stroke:"#fff","stroke-width":1}));
+        bindNode(g,p,xOf(p.y),y); ng.appendChild(g);
+      });
+    });
+  } else {
+    const groups = {};
+    KG.papers.filter(visible).forEach(p=>{
+      p.d.forEach(d=>{
+        const ri = rows.findIndex(r=>r.key===d);
+        if (ri<0) return;
+        (groups[ri+"-"+p.y] = groups[ri+"-"+p.y]||[]).push(p);
+      });
+    });
+    Object.keys(groups).forEach(k=>{
+      const [ri] = k.split("-").map(Number);
+      const arr = groups[k];
+      arr.forEach((p,j)=>{
+        const y = top + ri*rh + rh/2 + (arr.length===1?0:(-7+14*j/Math.max(arr.length-1,1)));
+        const g = el("g",{class:"node"});
+        g.appendChild(el("circle",{cx:xOf(p.y)+((j%3)-1)*6,cy:y,r:rOf(p)*0.78,
+          fill:FC[p.l]||FC.untagged,stroke:"#fff","stroke-width":1}));
+        bindNode(g,p,xOf(p.y),y); ng.appendChild(g);
+      });
+    });
+  }
+  svg.appendChild(ng);
+}
+
+function drawExt(){
+  const gaps = KG.ext.filter(e=>e.g).sort((a,b)=> b.c-a.c);
+  const rest = KG.ext.filter(e=>!e.g).sort((a,b)=> b.c-a.c);
+  const rows = gaps.concat(rest);
+  const maxC = Math.max(...rows.map(r=>r.c), 1);
+  const nCol = rows.length > 32 ? 2 : 1;
+  const perCol = Math.ceil(rows.length / nCol);
+  const top = 62, rh = Math.min(23, (BOT-4-top)/perCol), colW = 598;
+  svg.appendChild(el("rect",{x:44,y:top-10,width:1192,height:perCol*rh+18,fill:"#fbfcfe",rx:9}));
+  const t0 = el("text",{x:56,y:top-18,class:"blabel"});
+  t0.textContent = "外部奠基文献共 " + rows.length + " 篇　·　红色 = 综述窗口内、主题相关、但检索阶段未检出的核心文献";
+  svg.appendChild(t0);
+  rows.forEach((e,i)=>{
+    const c = Math.floor(i/perCol), r = i % perCol;
+    const colX = 52 + c*colW;
+    const y = top + r*rh;
+    const labW = 248, BX = colX + labW + 14, BW = 206;
+    if (e.g){
+      const bang = el("text",{x:colX,y:y+rh/2+3.5,class:"gaplab"}); bang.textContent = "!";
+      svg.appendChild(bang);
+    }
+    const lab = el("text",{x:colX+(e.g?10:0), y:y+rh/2+3.5, class:e.g?"gaplab":"barlab"});
+    const maxCh = e.g ? 41 : 43;
+    lab.textContent = e.t.length > maxCh ? e.t.slice(0,maxCh-1)+"\u2026" : e.t;
+    svg.appendChild(lab);
+    const w = Math.max(2, BW*e.c/maxC);
+    const b = el("rect",{x:BX, y:y+3, width:w, height:Math.max(rh-6,5), rx:2,
+                        class:e.g?"bar gap":"bar"});
+    b.addEventListener("mousemove", ev=> tip(
+      `<b>${esc(e.t)}</b><br>${e.y||"?"} \u00b7 被纳入文献引用 ${e.c} 次` +
+      (e.g?"<br><span style='color:#fca5a5'>未纳入语料：检索式未覆盖</span>":""), ev));
+    b.addEventListener("mouseleave", untip);
+    b.dataset.eid = e.id;
+    b.addEventListener("click", ev=>{ ev.stopPropagation(); jumpToExt(e.id); });
+    svg.appendChild(b);
+    const v = el("text",{x:BX+w+6, y:y+rh/2+3.5, class:"barval"}); v.textContent = e.c;
+    svg.appendChild(v);
+    const yr = el("text",{x:colX+colW-40, y:y+rh/2+3.5, "text-anchor":"end", class:"barval"});
+    yr.textContent = e.y || ""; svg.appendChild(yr);
+  });
+}
+
+function bindNode(g,p,x,y){
+  g.addEventListener("mousemove", ev=>{
+    tip(`<b>${esc(p.t)}</b><br>${p.y} · ${p.s==="event"?"事件相机":"时序立体"} · ${esc(p.v||"—")}<br>
+      被语料内引用 ${p.c} 次 · 引用语料内 ${p.o} 篇${p.ft?" · 有全文":""}`, ev);
+  });
+  g.addEventListener("mouseleave", untip);
+  g.addEventListener("click", ev=>{ ev.stopPropagation(); select(p.i); });
+}
+
+function select(idx){
+  sel = (sel === idx) ? null : idx;
+  render();
+  if (sel) showPanel(sel);
+}
+function highlight(){
+  if (!sel || view !== "cite") return;
+  const nb = new Set([sel]);
+  (citedByOf[sel]||[]).forEach(i=>nb.add(i));
+  (citersOf[sel]||[]).forEach(i=>nb.add(i));
+  svg.querySelectorAll(".node").forEach(g=>{
+    const i = +g.dataset.idx;
+    g.classList.toggle("dim", !nb.has(i) && i !== sel);
+  });
+  (svg.__edges||[]).forEach(e=>{
+    const hot = (+e.dataset.s===sel || +e.dataset.t===sel);
+    e.classList.toggle("hot", hot); e.classList.toggle("dim", !hot);
+  });
+}
+
+function showPanel(idx){
+  const p = paperByIdx[idx]; if (!p) return;
+  const outs = (citersOf[idx]||[]).map(i=>paperByIdx[i]).filter(Boolean);
+  const ins  = (citedByOf[idx]||[]).map(i=>paperByIdx[i]).filter(Boolean);
+  const li = a => a.length
+    ? `<ul class="list">${a.map(q=>`<li onclick="select(${q.i})">${esc(q.t)}<br>
+        <span>${q.y} · ${q.s==="event"?"事件":"时序"} · 被引 ${q.c}</span></li>`).join("")}</ul>`
+    : `<div class="hint">（无）</div>`;
+  const mrels = (MG.nodes||[]).filter(m=> (m.ref||{}).paper === idx);
+  document.getElementById("panel").innerHTML = `
+    <h2>${esc(p.t)}</h2>
+    <div class="kv"><b>编号</b> p${p.i} ｜ <b>年份</b> ${p.y}</div>
+    <div class="kv"><b>线索</b> ${p.s==="event"?"事件相机立体":"时序立体匹配"}</div>
+    <div class="kv"><b>出处</b> ${esc(p.v||"—")}</div>
+    <div class="kv"><b>被语料内引用</b> ${p.c} 次 ｜ <b>引用语料内</b> ${p.o} 篇</div>
+    <div class="kv"><b>OpenAlex 总被引</b> ${p.cb||0}</div>
+    <div class="kv"><b>全文</b> ${p.ft?"已收录":"未获取"}</div>
+    <div style="margin:8px 0">${(p.f||[]).map(f=>`<span class="tag">${esc(FCN[f]||f)}</span>`).join("")}</div>
+    <div style="margin:0 0 4px">${(p.d||[]).map(d=>`<span class="tag">${esc(d)}</span>`).join("")}</div>
+    <h2 style="margin-top:14px">本文引用（语料内 ${outs.length} 篇）</h2>${li(outs)}
+    <h2>本文被引（语料内 ${ins.length} 篇）</h2>${li(ins)}
+    <h2>相关里程碑（${mrels.length}）</h2>
+    ${mrels.length ? `<ul class="list">${mrels.map(m=>`<li onclick="jumpToMile('${m.id}')">${m.year} ${esc(m.zh)}<br>
+      <span>${esc(trackOf(m.track).name)} · ${esc(KINDN[m.kind]||m.kind)}</span></li>`).join("")}</ul>`
+      : '<div class="hint">（无）</div>'}
+    <div class="hint" style="margin-top:10px">数据源：<code>data/kg.json</code> · 编号 papers[].i = ${p.i}</div>`;
+}
+
+function trunc(s, n){
+  s = String(s||"");
+  return s.length > n ? s.slice(0, n-1) + "…" : s;
+}
+function wrap2(s, n){
+  s = String(s||"");
+  if (s.length <= n) return [s, ""];
+  const from = Math.max(1, n - 10), to = Math.min(s.length - 1, n + 6);
+  let cut = -1;
+  for (let i = to; i >= from; i--){
+    if ("，。；、,;：".indexOf(s.charAt(i - 1)) >= 0){ cut = i; break; }
+  }
+  if (cut < 0) cut = n;
+  return [s.slice(0, cut).trim(), trunc(s.slice(cut).trim(), n)];
+}
+function trackOf(id){ return MTRACK[id] || {id:id, name:id, color:"#94a3b8"}; }
+function syncTabs(){
+  document.querySelectorAll(".tabs button").forEach(x=>
+    x.classList.toggle("active", x.dataset.view === view));
+}
+function setPanelHint(){
+  document.getElementById("panel").innerHTML =
+    '<h2>说明</h2><div class="hint">' + (HINT[view]||"") + '</div>';
+}
+
+function drawMile(){
+  const nodes = MG.nodes || [], eras = MG.eras || [];
+  if (!nodes.length){
+    const t = el("text",{x:44,y:60,class:"blabel"});
+    t.textContent = "里程碑数据为空：请编辑 data/milestones.json 后运行 python scripts/build.py";
+    svg.appendChild(t); return;
+  }
+  const head = el("text",{x:44,y:28,class:"blabel"});
+  head.textContent = "里程碑时间线 · " + nodes.length + " 个节点 · 按时代分三栏 · 颜色 = 技术线 · 点击查看详情";
+  svg.appendChild(head);
+
+  const byEra = eras.map(e => ({era:e, list: nodes.filter(m=> m.year>=e.from && m.year<=e.to)}));
+  const target = (nodes.length + eras.length) / 3;
+  const cols = []; let cur = [], curN = 0;
+  byEra.forEach(item=>{
+    const w = item.list.length + 1;
+    if (cur.length && cols.length < 2 && curN + w/2 > target){ cols.push(cur); cur = []; curN = 0; }
+    cur.push(item); curN += w;
+  });
+  if (cur.length) cols.push(cur);
+
+  const colW = 385, stepX = 397, top = 54, bot = BOT - 6;
+  cols.forEach((group, ci)=>{
+    const px = 44 + ci*stepX;
+    const weight = group.reduce((a,g)=> a + g.list.length + 1, 0);
+    const rh = Math.min(40, (bot - top) / Math.max(weight, 1));
+    const whyN = Math.max(16, Math.floor((colW - 52) / 10.7));
+    const showWhy = rh >= 30;
+    const twoLine = rh >= 38;
+    let y = top;
+    group.forEach(({era, list})=>{
+      svg.appendChild(el("rect",{x:px,y:y,width:colW,height:19,rx:4,class:"miband"}));
+      const et = el("text",{x:px+6,y:y+13.5,class:"miera"});
+      et.textContent = era.from + "–" + era.to + " · " + era.name;
+      svg.appendChild(et);
+      y += 24;
+      list.forEach(m=>{
+        const tr = trackOf(m.track);
+        const g = el("g",{class:"node mile"}); g.dataset.mid = m.id;
+        g.appendChild(el("rect",{x:px,y:y-1,width:colW,height:Math.max(rh,20),class:"milehit"}));
+        g.appendChild(el("circle",{cx:px+7,cy:y+7,r:3.2,fill:tr.color,stroke:"#fff","stroke-width":1}));
+        const yt = el("text",{x:px+15,y:y+10.5,class:"miyear"}); yt.textContent = m.year;
+        const tt = el("text",{x:px+48,y:y+10.5,class:"mititle"});
+        tt.textContent = trunc(m.zh, Math.floor((colW-56)/11.8));
+        g.appendChild(yt); g.appendChild(tt);
+        if (showWhy){
+          const ls = twoLine ? wrap2(m.why, whyN) : [trunc(m.why, whyN), ""];
+          ls.forEach((ln, k)=>{
+            if (!ln) return;
+            const wt = el("text",{x:px+48,y:y+22+k*13,class:"miwhy"});
+            wt.textContent = ln; g.appendChild(wt);
+          });
+        }
+        g.addEventListener("mousemove", ev=> tip(
+          `<b>${esc(m.zh)}</b><br>${m.year} · ${esc(tr.name)} · ${esc(KINDN[m.kind]||m.kind)}` +
+          (m.venue ? " · " + esc(m.venue) : "") +
+          `<br><span style="opacity:.85">${esc(m.title)}</span>` +
+          `<br>${esc(m.why)}`, ev));
+        g.addEventListener("mouseleave", untip);
+        g.addEventListener("click", ev=>{ ev.stopPropagation(); selectMile(m.id); });
+        svg.appendChild(g);
+        y += rh;
+      });
+      y += 2;
+    });
+  });
+}
+
+function selectMile(id){
+  msel = (msel === id) ? null : id;
+  render();
+  if (msel) showMilePanel(msel); else setPanelHint();
+}
+
+function showMilePanel(id){
+  const m = mileById[id]; if (!m) return;
+  const tr = trackOf(m.track);
+  const ref = m.ref || {};
+  let rel = '<div class="hint">（无）</div>';
+  if (ref.paper != null && paperByIdx[ref.paper]){
+    const p = paperByIdx[ref.paper];
+    rel = `<ul class="list"><li onclick="jumpToPaper(${p.i})">p${p.i} ${esc(p.t)}<br>
+      <span>${p.y} · ${p.s==="event"?"事件":"时序"} · 被引 ${p.c}</span></li></ul>`;
+  } else if (ref.ext && extById[ref.ext]){
+    const e = extById[ref.ext];
+    rel = `<ul class="list"><li onclick="jumpToExt('${ref.ext}')">${ref.ext} ${esc(e.t)}<br>
+      <span>${e.y} · 被语料内引用 ${e.c} 次${e.g?" · 检索缺口":""}</span></li></ul>`;
+  }
+  const others = (MG.nodes||[]).filter(x=> x.track === m.track && x.id !== m.id)
+    .sort((a,b)=> Math.abs(a.year-m.year) - Math.abs(b.year-m.year)).slice(0,4);
+  document.getElementById("panel").innerHTML = `
+    <h2>${esc(m.zh)}</h2>
+    <div class="kv"><b>年份</b> ${m.year} ｜ <b>技术线</b> ${esc(tr.name)} ｜ <b>类型</b> ${esc(KINDN[m.kind]||m.kind)}</div>
+    ${m.venue?`<div class="kv"><b>发表</b> ${esc(m.venue)}</div>`:""}
+    <div class="kv" style="color:#44536b">${esc(m.title)}</div>
+    <div class="hint" style="margin:10px 0 4px;color:#2b3a4f">${esc(m.why)}</div>
+    <h2 style="margin-top:14px">对应文献</h2>${rel}
+    <h2>同线邻近节点</h2>
+    ${others.length ? `<ul class="list">${others.map(x=>`<li onclick="jumpToMile('${x.id}')">${x.year} ${esc(x.zh)}<br>
+      <span>${esc(trackOf(x.track).name)}</span></li>`).join("")}</ul>` : '<div class="hint">（无）</div>'}
+    <div class="hint" style="margin-top:10px">数据源：<code>data/milestones.json</code> · 编号 ${esc(m.id)}</div>`;
+}
+
+function showExtPanel(eid){
+  const e = extById[eid]; if (!e) return;
+  const users = KG.papers.filter(p=> (KG.grounds||[]).some(g=> g[0] === p.i && g[1] === eid));
+  document.getElementById("panel").innerHTML = `
+    <h2>${esc(e.t)}</h2>
+    <div class="kv"><b>编号</b> ${e.id} ｜ <b>年份</b> ${e.y} ｜ <b>被语料内引用</b> ${e.c} 次</div>
+    ${e.g?'<div class="kv" style="color:#b91c1c">检索阶段未检出：主题相关、但最初检索式没有覆盖</div>':""}
+    <h2 style="margin-top:14px">引用它的语料文献（${users.length}）</h2>
+    ${users.length ? `<ul class="list">${users.map(p=>`<li onclick="jumpToPaper(${p.i})">p${p.i} ${esc(p.t)}<br>
+      <span>${p.y} · ${p.s==="event"?"事件":"时序"} · 被引 ${p.c}</span></li>`).join("")}</ul>`
+      : '<div class="hint">（无）</div>'}
+    <div class="hint" style="margin-top:10px">数据源：<code>data/kg.json</code> 的 ext[] 与 grounds[]</div>`;
+}
+
+function jumpToPaper(i){
+  msel = null; view = "cite"; sel = i; syncTabs(); render(); showPanel(i);
+}
+function jumpToMile(id){
+  view = "mile"; sel = null; msel = id; syncTabs(); render(); showMilePanel(id);
+}
+function jumpToExt(eid){
+  msel = null; view = "ext"; sel = null; syncTabs(); render();
+  svg.querySelectorAll("rect.bar").forEach(b=>
+    b.classList.toggle("dimbar", b.dataset.eid !== eid));
+  showExtPanel(eid);
+}
+
+function drawLegend(){
+  const lg = document.getElementById("legend");
+  if (view === "mile"){
+    lg.innerHTML = (MG.tracks||[]).map(t=>
+      `<span><i style="background:${t.color}"></i>${esc(t.name)}</span>`).join("")
+      + `<span style="color:#6b7a90">圆点 = 里程碑节点，按时代分三栏</span>`;
+    return;
+  }
+  if (view === "ext"){
+    lg.innerHTML = `<span><i style="background:#8fa6c0"></i>外部奠基文献</span>`
+      + `<span><i style="background:#dc2626"></i>检索阶段未检出</span>`
+      + `<span style="color:#6b7a90">条长 ∝ 被语料引用次数</span>`;
+    return;
+  }
+  const ks = Object.keys(FC).filter(k=>k!=="untagged");
+  lg.innerHTML = ks.map(k=>`<span><i style="background:${FC[k]}"></i>${FCN[k]}</span>`).join("")
+    + `<span><i style="background:#c3ccd8"></i>未标注</span>`
+    + `<span style="color:#6b7a90">● 事件　■ 时序</span>`;
+}
+
+function render(){
+  clear();
+  if (view === "cite") drawCite();
+  else if (view === "family" || view === "dataset") drawRows(view);
+  else if (view === "ext") drawExt();
+  else drawMile();
+  if (view === "cite") highlight();
+  if (view === "mile" && msel){
+    const m = mileById[msel];
+    svg.querySelectorAll(".node.mile").forEach(g=>{
+      const x = mileById[g.dataset.mid];
+      g.classList.toggle("dim", !!(m && (!x || x.track !== m.track)));
+    });
+  }
+  drawLegend();
+}
+
+const HINT = {
+  cite:`<p><b>引用时序图</b>：横轴年份，上下两条带分别是事件相机立体与时序立体匹配。
+        箭头表示文献之间的引用，可以看出谁基于谁。背景三段是领域分期。</p>
+        <p>节点大小 ∝ 被语料内其他文献引用的次数。</p>
+        <p>点击节点可高亮其一跳引用邻居，并在左侧显示该文引用了谁、被谁引用。</p>`,
+  family:`<p><b>方法族演化</b>：按方法族分行。同一篇可属于多个族，这里只按主族归行。</p>
+        <p>用途：看某一族是否集中于某个时段出现、还是持续演化。</p>`,
+  dataset:`<p><b>数据集采用</b>：按评测数据集分行，看基准的迁移史。</p>
+        <p>注意：多数摘要未点名数据集，因此这里只反映摘要中明确出现的部分。</p>`,
+  ext:`<p><b>外部奠基</b>：语料内文献共同引用的、本身不在 104 篇之内的奠基工作。</p>
+        <p>这些节点代表了这一领域默认继承的方法与基准（如 PSMNet、SGM、DSEC、DVS 传感器）。</p>
+        <p>条长表示被语料引用的次数；红色表示检索阶段没有覆盖到的缺口。</p>`,
+  mile:`<p><b>里程碑</b>：人工编排的 37 个节点，按 6 个时代分三栏排布，颜色表示技术线
+        （通用双目 / 事件相机立体 / 时序立体 / 传感器 / 数据集）。</p>
+        <p>收录标准是「改变此后做法的那一步」，不是逐年清单；年份以正式发表为准。
+        点击节点可看完整意义，并跳转到对应语料文献或外部奠基文献。</p>
+        <p>里程碑是判断而不是事实。新增或调整请编辑 <code>data/milestones.json</code>，
+        然后运行 <code>python scripts/build.py</code>。</p>`
+};
+
+document.querySelectorAll(".tabs button").forEach(b=>{
+  b.onclick = ()=>{
+    view = b.dataset.view; sel = null; msel = null;
+    location.hash = view;
+    syncTabs(); render(); setPanelHint();
+  };
+});
+const bind = (id,key) => { const e = document.getElementById(id);
+  e.onchange = ()=>{ state[key] = e.checked; render(); }; };
+bind("fEvent","event"); bind("fTemp","temp"); bind("fFt","ft");
+const y0 = document.getElementById("y0"), y1 = document.getElementById("y1");
+function years(){
+  if (+y0.value > +y1.value){ const t=+y0.value; y0.value=y1.value; y1.value=t; }
+  document.getElementById("y0v").textContent = y0.value;
+  document.getElementById("y1v").textContent = y1.value;
+  state.y0 = +y0.value; state.y1 = +y1.value; render();
+}
+y0.oninput = years; y1.oninput = years;
+svg.addEventListener("click", ()=>{ sel = null; msel = null; render(); setPanelHint(); });
+
+document.getElementById("sub").innerHTML =
+  `${KG.papers.length} 篇纳入文献 · ${KG.cites.length} 条文献间引用 · ` +
+  `${KG.ext.length} 篇外部奠基文献 · ${KG.datasets.length} 个数据集 · ${KG.families.length} 个方法族 · ` +
+  `${(MG.nodes||[]).length} 个里程碑`
+  + `　｜　<a href="https://github.com/bigorange18/stereo-hub" target="_blank" style="color:#0b63c5">GitHub 仓库</a>`
+  + `　｜　<a href="docs/corpus.md" style="color:#0b63c5">语料清单</a>`
+  + `　｜　<a href="docs/milestones.md" style="color:#0b63c5">里程碑清单</a>`;
+const h0 = (location.hash||"").replace("#","");
+if (["cite","family","dataset","ext","mile"].includes(h0)) view = h0;
+setPanelHint();
+syncTabs();
+render();
+</script>
+</body>
+</html>

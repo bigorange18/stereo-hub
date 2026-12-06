@@ -1,0 +1,2 @@
+# 统一用 LF 保存，避免 Windows / Linux 之间因换行符导致 build.py --check 误报
+* text=auto eol=lf
